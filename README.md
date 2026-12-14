@@ -10,6 +10,8 @@ Theorem 1.1 states that for every prime $p$ and every nonzero integer $k$, the n
 
 ## Reading the paper
 
+Page 2 compares the closest logarithm estimates and describes the use of AI in the proofs, computations and writing. The [literature review (PDF)](LITERATURE-REVIEW.pdf) and its [Markdown source](LITERATURE-REVIEW.md) give the detailed comparison, including the role of the field height and conjugate rank. The search found no earlier proof of the full statement in the sources examined. Priority remains subject to independent review.
+
 | Sections | Question |
 | --- | --- |
 | 1–3 | How do coefficient calculations differ from evaluation in a complete field? |
