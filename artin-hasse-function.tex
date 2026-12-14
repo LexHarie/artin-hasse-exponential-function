@@ -38,8 +38,9 @@
   \let\@oddhead\@empty\let\@evenhead\@empty
   \def\@oddfoot{\vbox{\hsize=\textwidth
     \hbox to \textwidth{\hfil\footnotesize
-      \href{\proofurl}{Main theorem verified in Lean 4\enspace$\cdot$\enspace
-      \texttt{github.com/LexHarie/artin-hasse-exponential-function}}\hfil}%
+      \href{\proofurl/blob/main/Unconditional/Proof/Complete.lean}{Lean 4 proofs of
+      Theorems~\getrefnumber{cor:trans} and~\getrefnumber{thm:algest}}\enspace$\cdot$\enspace
+      \href{\proofurl}{\texttt{github.com/LexHarie/artin-hasse-exponential-function}}\hfil}%
     \nointerlineskip\vskip 12pt\hbox to \textwidth{\hfil\thepage\hfil}}}%
   \let\@evenfoot\@oddfoot}
 \makeatother
@@ -50,54 +51,57 @@
 \maketitle
 \thispagestyle{firstpage}
 \begin{abstract}
-The Artin--Hasse exponential is defined by a formal composition.
-At the prime $2$, evaluating that composition in two natural orders
-gives different answers. Taking a suitable power resolves the discrepancy
-and reveals a sequence of unusually good integer approximations to a
-$p$-adic logarithm. We prove that if $\xi\in p^2\Z_p$ and $\ee(\xi)$ is
-algebraic, then $A^2\pabs{\xi-A}\ge1$ for all sufficiently large positive
-integers $A$. The proof uses a single interpolation determinant whose
-rows can be grouped differently at each embedding above $p$.
-It follows that $E(p)$ and every nonzero integer power of $E(p)$
-are transcendental over $\Q$ for every prime $p$.
+For each prime $p$, we prove that the Artin--Hasse value $E(p)$ is
+transcendental over $\Q$. The key estimate concerns integer
+approximations to a $p$-adic logarithm. If $\xi\in p^2\Z_p$ and
+$\ee(\xi)$ is algebraic over $\Q$, then $A^2\pabs{\xi-A}\ge1$ for
+every sufficiently large positive integer $A$. The exponent is independent
+of the degree of $\ee(\xi)$. We prove the estimate by constructing one
+interpolation determinant and grouping its rows differently at each
+embedding above $p$.
 \end{abstract}
 
 \section{Introduction}
-Fix a prime $p$. The Artin--Hasse exponential is the series
+Fix a prime $p$. The Artin--Hasse exponential is the formal power series
 \begin{equation}\label{eq:def}
  L(x)=\sum_{j\ge0}\frac{x^{p^j}}{p^j},\qquad
  E(x)=\exp L(x)=\sum_{n\ge0}u_nx^n .
 \end{equation}
-What happens when we put $x=p$? At $p=2$ the first three terms
-of $E$ are $1+x+x^2$. They give $E(2)\equiv7\pmod8$, provided
-the later coefficients are $2$-integral. On the other hand,
-$L(2)=2+2+4+32+\cdots$ is divisible by $8$. Its usual $2$-adic
-exponential is congruent to $1$ modulo $8$. Both calculations are
-correct. The order of summation matters.
-
-We will see why the discrepancy disappears after taking the $p$th
-power. The resulting identity $E(p)^p=\ee(pL(p))$ lets us decide
-the arithmetic nature of the value at the prime.
+Since $u_n\in\Z_p$, the sum $E(p)=\sum_{n\ge0}u_np^n$ converges
+in $\Q_p$. Can $E(p)$ be algebraic over $\Q$?
 
 \begin{theorem}[Main theorem]\label{cor:trans}
 For every prime $p$ and every nonzero integer $k$, the number
 $E(p)^k\in\Q_p$ is transcendental over $\Q$.
 \end{theorem}
 
-The exception $k=0$ gives $1$. Our proof begins with the denominators
-in \eqref{eq:def}. Once we understand their cancellation, we can compute
-digits of $E(p)$ with a guaranteed precision. Any finite sequence of
-digits can still be continued to a rational number. The decisive
-information comes from the gaps between successive terms of $L(p)$.
-These gaps make the logarithm exceptionally close to certain integers,
-and the determinant argument in Sections~\ref{sec:interpolation} and~\ref{sec:algebraic}
-shows why an algebraic exponential would forbid this.
+\paragraph{Why the exponent $2$ matters.}
+At $p=2$, the first three terms $1+x+x^2$ give $E(2)\equiv7\pmod8$,
+yet $\exp_2(L(2))\equiv1\pmod8$. The order of summation matters.
+Taking the $p$th power makes the rearrangement valid for every prime.
+For $z=pL(p)\in p^2\Z_p$, equations \eqref{eq:scaled} and
+\eqref{eq:smalllog} give
+\[
+ E(p)^p=\ee(z),\qquad A_m=p\sum_{j=0}^m p^{p^j-j},\qquad
+ A_m^2\pabs{z-A_m}\longrightarrow0.
+\]
+If a nonzero integer power of $E(p)$ were algebraic, so would
+$E(p)$ and hence $\ee(z)$. Theorem~\ref{thm:algest} would then give
+$A_m^2\pabs{z-A_m}\ge1$ for all large $m$, a contradiction.
+At $p=2$, however, $A_m^{2+\varepsilon}\pabs{z-A_m}$ tends to
+infinity for every fixed $\varepsilon>0$.
 
-For readers interested in the value at the prime, the three steps
-are the identity \eqref{eq:scaled}, the approximations
-\eqref{eq:smalllog} and the lower bound in Theorem~\ref{thm:algest}.
-The final sections ask how the picture changes when the input varies,
-or when we prescribe a rational output.
+\paragraph{Interpolation.}
+The main external input is the moving-centre interpolation theorem
+of Liu, Jiang and Zhang \cite[Corollary 4]{LJZ}. For the weights and
+distinct nonzero multiplicative centres in Section~\ref{sec:algebraic},
+it gives full row rank. We bound the same nonzero minor at every embedding.
+
+\paragraph{Scope.}
+The machine-checked proofs cover Theorems~\ref{cor:trans} and~\ref{thm:algest}
+and include the interpolation result needed here. Both theorems are
+independent of the Schanuel hypothesis in Section~\ref{sec:conditional}
+and the stronger estimate proposed in Appendix~\ref{sec:strong}.
 
 \clearpage
 \phantomsection
@@ -141,13 +145,24 @@ both estimates allow the errors $o(A^{-2})$ that occur at $p=2$.
 We use these bounds for comparison only.
 
 Liu, Jiang and Zhang \cite{LJZ} extended the interpolation method
-of \cite{Pi} to moving centres. We use their theorem and the
-local expansions of Krisman \cite{Krisman}.
-Using different groups of rows at different embeddings has precedents
-in \cite{AdelicField,ConjRatios,ConjTuples}.
-In Section~\ref{sec:algebraic} we choose distinct multiplicative
-centres by pairing digits. This bounds the ranks of the local expansions
-at every embedding and gives exponent $2$ independently of $d$ and $r$.
+of \cite{Pi} to moving centres. Our determinant argument combines
+their theorem with the local expansions of Krisman \cite{Krisman}.
+Earlier work \cite{AdelicField,ConjRatios,ConjTuples} groups rows
+differently at different embeddings. The difficulty here is to keep
+the multiplicative centres distinct while making enough rows share
+a label at each embedding. Lemmas~\ref{lem:digits} and~\ref{lem:packing}
+achieve both requirements by pairing digits.
+
+\paragraph{Reading the proof.}
+Readers familiar with the Artin--Hasse series can start with
+the identity \eqref{eq:scaled} and the integer approximations
+in Section~\ref{sec:gaps}. Section~\ref{sec:deduction} deduces
+Theorem~\ref{cor:trans} from Theorem~\ref{thm:algest}.
+Section~\ref{sec:interpolation} develops the determinant estimates
+for a rational exponential. Section~\ref{sec:centres} uses them to
+prove Theorem~\ref{thm:algest} for an algebraic exponential.
+The proof uses no numerical evidence from Section~\ref{sec:digits}
+and no results from the appendices.
 
 \phantomsection
 \addcontentsline{toc}{section}{Methodology and AI declaration}
@@ -957,7 +972,7 @@ approximants are $4,8,16,80,8272$. The exponents $e_j$ include the
 subtraction of $j$ from $p^j$. That small correction is exactly
 what makes the right side tend to zero.
 
-\subsection{The estimate that decides the question}
+\subsection{The estimate that decides the question}\label{sec:deduction}
 The integers $A_m$ are strictly increasing. Since $p\ge2$, they
 also satisfy $A_m^2\pabs{z-A_m}\to0$. The next theorem shows that
 this cannot happen to a logarithm of an algebraic number in the
