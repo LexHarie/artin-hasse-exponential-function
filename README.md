@@ -1,7 +1,6 @@
 # The Artin–Hasse exponential
 
-*From coefficients to transcendence at the prime*  
-Lex Harie Pisco · December 2026 revision
+Lex Harie Pisco
 
 [Read the paper (PDF)](artin-hasse-function.pdf) · [LaTeX source](artin-hasse-function.tex) · [Main theorem](Unconditional/Proof/Complete.lean) · [Proof audit](Unconditional/audit.txt)
 
