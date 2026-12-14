@@ -1,0 +1,384 @@
+def ArtinHasse.E : {p : ℕ} → [hp : Fact (Nat.Prime p)] → ℚ_[p] → ℚ_[p] :=
+fun {p} [Fact (Nat.Prime p)] t => ArtinHasse.value (ArtinHasse.AH ℚ_[p] p) t
+def ArtinHasse.ell : (p : ℕ) → [inst : Fact (Nat.Prime p)] → ℚ_[p] :=
+fun p [Fact (Nat.Prime p)] => ArtinHasse.value (ArtinHasse.logAH ℚ_[p] p) ↑p
+def ArtinHasse.pExp : {p : ℕ} → [hp : Fact (Nat.Prime p)] → ℚ_[p] → ℚ_[p] :=
+fun {p} [Fact (Nat.Prime p)] t => ∑' (i : ℕ), t ^ i / ↑i.factorial
+def ArtinHasse.AlgebraicIntegerEstimate : (p : ℕ) → [Fact (Nat.Prime p)] → Prop :=
+fun p [Fact (Nat.Prime p)] =>
+  ∀ (z : ℚ_[p]), ‖z‖ ≤ ‖↑p‖ ^ 2 → IsAlgebraic ℚ (ArtinHasse.pExp z) → ∃ N, ∀ (A : ℕ), N < A → 1 ≤ ‖z - ↑A‖ * ↑A ^ 2
+OAI.PiExponent.DistinctMultiplicative.Degree.Weighted.eventual_interpolation_of_separated_weights {m : ℕ}
+  (w v : Fin (m + 1) → ℚ) (hw : ∀ (i : Fin (m + 1)), 0 < w i) (hv : ∀ (i : Fin (m + 1)), 0 < v i) (K : ℕ) (sigma : ℚ)
+  (hsigma : 0 < sigma) (hvol : (↑K * (1 + 3 * ↑sigma) ^ (m + 1) * ∏ i, ↑(w i)) / ∏ i, ↑(v i) < 1)
+  (hseparated :
+    ∀ (A B : Finset (Fin (m + 1))),
+      A.card = B.card →
+        ∀ (i : Fin (m + 1)),
+          i ≠ 0 →
+            i ∈ A →
+              i ∉ B →
+                (∀ (j : Fin (m + 1)), i < j → (j ∈ A ↔ j ∈ B)) →
+                  OAI.PiExponent.PersistentWeightComparison.comparisonConstant m ↑sigma * ∏ j ∈ B, ↑(v j) <
+                    ∏ j ∈ A, ↑(w j))
+  (hratio : ∀ (i : Fin m), (1 + ↑sigma) * ↑(w i.succ) < ↑(v i.succ)) :
+  OAI.PiExponent.DistinctMultiplicative.EventualDistinctMultiplicativeInterpolation m K w v
+'OAI.PiExponent.DistinctMultiplicative.Degree.Weighted.eventual_interpolation_of_separated_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+RidoutPadic.Analytic.padicAnalytic : RidoutPadic.PadicAnalyticStatement
+'RidoutPadic.Analytic.padicAnalytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.det_budget {I J : Type} [Fintype I] [Fintype J] [DecidableEq I] (Z : Matrix I I ℂ) (B : I → J → ℂ)
+  (V : J → I → ℂ) (hZ : ∀ (i j : I), Z i j = ∑ t, B i t * V t j) (S : Finset J) (E A H η : ℝ) (hA : 0 ≤ A) (hH : 0 ≤ H)
+  (hc : ↑S.card ≤ η * ↑(Fintype.card I)) (hlo : ∀ (i j : I) (t : J), ‖B i t * V t j‖ ≤ Real.exp E)
+  (hhi : ∀ (i j : I), ∀ t ∉ S, ‖B i t * V t j‖ ≤ Real.exp (E - A * H)) :
+  ‖Z.det‖ ≤
+    ↑(Fintype.card J) ^ Fintype.card I *
+      (↑(Fintype.card I).factorial * Real.exp (↑(Fintype.card I) * (E - A * (1 - η) * H)))
+'AHProof.det_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.real_det {m : ℕ} (K : ℕ) (w0 v0 θ H : ℝ) (w : Fin m → ℝ) (T : Fin m → ℕ) (R : ℚ) (p : Fin m → ℤ)
+  (sel : OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H → OAI.PiExponent.InterpolationMatrix.Column w0 w H)
+  (Hgt : Fin m → ℕ) (wstar Rbar : ℝ) (hw0 : 0 < w0) (hw : ∀ (i : Fin m), 0 < w i)
+  (hp : ∀ (i : Fin m), |↑(p i)| ≤ ↑(Hgt i)) (hH1 : ∀ (i : Fin m), 1 ≤ Hgt i)
+  (hlogw : ∀ (i : Fin m), Real.log ↑(Hgt i) ≤ w i) (hws0 : 0 < wstar) (hws : ∀ (i : Fin m), wstar ≤ w i)
+  (hnum : |↑R.num| ≤ Rbar) (hden : ↑R.den ≤ Rbar)
+  (hdet : (RidoutPadic.clearedMinor K w0 v0 θ H w T R p (fun x => 1) sel).det ≠ 0) (hK : 1 ≤ K) (hH : 0 < H) (A η : ℝ)
+  (hA : 0 < A)
+  (hc :
+    ↑(K * (⌊H / w0⌋₊ + 1) * (OAI.PiExponent.realWeightedSimplex w (A * H)).card) ≤
+      η * ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H))) :
+  Real.log |↑(RidoutPadic.clearedMinor K w0 v0 θ H w T R p (fun x => 1) sel).det| ≤
+    Real.log ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H)).factorial +
+            ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H)) *
+              Real.log (AHProof.labelCount K w w0 H) +
+          ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H)) *
+            Real.log ↑(RidoutPadic.clearingDenominator w T H) +
+        ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H)) *
+          (H * AHProof.realCost K w0 wstar Rbar w T + H) -
+      ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H)) * H * (A * (1 - η))
+'AHProof.real_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.contradiction_integer (analytic : RidoutPadic.PadicAnalyticStatement) (ℓ : ℕ) [hℓ : Fact (Nat.Prime ℓ)] (R : ℚ)
+  (Ξ : ℚ_[ℓ]) (v : ℕ) (hLog : RidoutPadic.LogData ℓ R Ξ v) {m K : ℕ} (hK : 0 < K) (w0 v0 θ F A η s H wstar Rbar : ℝ)
+  (Hq : Fin m → ℕ) (p : Fin m → ℤ) (q : Fin m → ℕ) (hw0 : 0 < w0) (hv0 : 0 < v0) (hθ : 0 < θ) (hF : 0 < F) (hH : 0 < H)
+  (hA : 0 < A) (hη : 0 < η) (hη1 : η < 1) (hs : 1 ≤ s) (hHq : ∀ (i : Fin m), 2 ≤ Hq i)
+  (hp : ∀ (i : Fin m), |↑(p i)| ≤ ↑(Hq i)) (hone : q = fun x => 1) (hq : ∀ (i : Fin m), 0 < q i)
+  (hndvd : ∀ (i : Fin m), ¬ℓ ∣ q i)
+  (happ :
+    ∀ (i : Fin m), ‖↑(p i) - ↑(q i) * Ξ‖ ≤ Real.exp (-((s - 1) * OAI.PiExponent.MatrixArithmetic.logWeights Hq i)))
+  (hws0 : 0 < wstar) (hws : ∀ (i : Fin m), wstar ≤ OAI.PiExponent.MatrixArithmetic.logWeights Hq i)
+  (hnum : |↑R.num| ≤ Rbar) (hden : ↑R.den ≤ Rbar)
+  (selection :
+    OAI.PiExponent.InterpolationMatrix.Row K v0 θ (OAI.PiExponent.MatrixArithmetic.logWeights Hq) H →
+      OAI.PiExponent.InterpolationMatrix.Column w0 (OAI.PiExponent.MatrixArithmetic.logWeights Hq) H)
+  (hdet :
+    (RidoutPadic.ratMinor K w0 v0 θ H (OAI.PiExponent.MatrixArithmetic.logWeights Hq)
+          (OAI.PiExponent.MatrixArithmetic.truncationOrders Hq F v0) R p q selection).det ≠
+      0)
+  (hcheap :
+    ↑(K * (⌊H / w0⌋₊ + 1) *
+          (OAI.PiExponent.realWeightedSimplex (OAI.PiExponent.MatrixArithmetic.logWeights Hq) (A * H)).card) ≤
+      η *
+        ↑(Fintype.card
+            (OAI.PiExponent.InterpolationMatrix.Row K v0 θ (OAI.PiExponent.MatrixArithmetic.logWeights Hq) H)))
+  (hgap :
+    OAI.PiExponent.Arithmetic.lcmConstant * F * ↑m / v0 +
+                  OAI.PiExponent.Arithmetic.lcmConstant * ∑ i, 1 / OAI.PiExponent.MatrixArithmetic.logWeights Hq i +
+                AHProof.realCost K w0 wstar Rbar (OAI.PiExponent.MatrixArithmetic.logWeights Hq)
+                  (OAI.PiExponent.MatrixArithmetic.truncationOrders Hq F v0) +
+              (s / F + RidoutPadic.Mprime.kappaL ℓ v / v0) +
+            Real.log
+                ↑(Fintype.card
+                    (OAI.PiExponent.InterpolationMatrix.Row K v0 θ (OAI.PiExponent.MatrixArithmetic.logWeights Hq) H)) /
+              H +
+          Real.log (AHProof.labelCount K (OAI.PiExponent.MatrixArithmetic.logWeights Hq) w0 H) / H +
+        RidoutPadic.padicCollisionConstant ℓ v / H <
+      s * (A * (1 - η) - θ) - (1 - θ))
+  (hcol :
+    1 +
+                (OAI.PiExponent.Arithmetic.lcmConstant * F * ↑m / v0 +
+                    OAI.PiExponent.Arithmetic.lcmConstant * ∑ i, 1 / OAI.PiExponent.MatrixArithmetic.logWeights Hq i +
+                  AHProof.realCost K w0 wstar Rbar (OAI.PiExponent.MatrixArithmetic.logWeights Hq)
+                    (OAI.PiExponent.MatrixArithmetic.truncationOrders Hq F v0)) +
+              (s / F + RidoutPadic.Mprime.kappaL ℓ v / v0) +
+            Real.log
+                ↑(Fintype.card
+                    (OAI.PiExponent.InterpolationMatrix.Row K v0 θ (OAI.PiExponent.MatrixArithmetic.logWeights Hq) H)) /
+              H +
+          Real.log (AHProof.labelCount K (OAI.PiExponent.MatrixArithmetic.logWeights Hq) w0 H) / H +
+        RidoutPadic.padicCollisionConstant ℓ v / H <
+      RidoutPadic.padicCollisionConstant ℓ v * η ^ 2 *
+          ↑(Fintype.card
+              (OAI.PiExponent.InterpolationMatrix.Row K v0 θ (OAI.PiExponent.MatrixArithmetic.logWeights Hq) H)) /
+        (H * ↑(OAI.PiExponent.realWeightedSimplex (OAI.PiExponent.MatrixArithmetic.logWeights Hq) (A * H)).card)) :
+  False
+'AHProof.contradiction_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.minor_supply : AHProof.MinorSupply
+'AHProof.minor_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.integer_estimate (inter : AHProof.MinorSupply) (ℓ : ℕ) [hℓ : Fact (Nat.Prime ℓ)] (R : ℚ) (Ξ : ℚ_[ℓ]) (v : ℕ)
+  (hR : 0 < R) (hR1 : R ≠ 1) (hLog : RidoutPadic.LogData ℓ R Ξ v) : ∃ N, ∀ (A : ℕ), N < A → 1 ≤ ‖Ξ - ↑A‖ * ↑A ^ 2
+'AHProof.integer_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.scaled_ell_approximations (p : ℕ) [hp : Fact (Nat.Prime p)] :
+  ArtinHasse.GoodApproximations (↑p * ArtinHasse.ell p)
+'ArtinHasse.scaled_ell_approximations' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.scaled_ell_exp (p : ℕ) [Fact (Nat.Prime p)] : ArtinHasse.pExp (↑p * ArtinHasse.ell p) = ArtinHasse.E ↑p ^ p
+'ArtinHasse.scaled_ell_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.rational_exponential_estimate (p : ℕ) [Fact (Nat.Prime p)] (w : ℚ_[p]) (a : ℚ) (hw : ‖w‖ ≤ ‖↑p‖ ^ 2)
+  (ha : 0 < a) (ha1 : a ≠ 1) (he : ↑a = ArtinHasse.pExp w) : ∃ N, ∀ (A : ℕ), N < A → 1 ≤ ‖w - ↑A‖ * ↑A ^ 2
+'ArtinHasse.rational_exponential_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.rational_power_iff (p : ℕ) [Fact (Nat.Prime p)] (n : ℤ) : (∃ q, ↑q = ArtinHasse.E ↑p ^ n) ↔ n = 0
+'ArtinHasse.rational_power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.E_p_irrational (p : ℕ) [Fact (Nat.Prime p)] : ¬∃ q, ↑q = ArtinHasse.E ↑p
+'ArtinHasse.E_p_irrational' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.paired_digits {I X : Type} [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X] [Nonempty I] (C : X → I)
+  (E : Finset X) (u : X → X) (hu : Set.InjOn u ↑E) (hc : ∀ x ∈ E, C x ≠ C (u x))
+  (hd : (2 ^ Fintype.card I - 1) * Fintype.card X < 2 ^ Fintype.card I * E.card) {Y : Type}
+  (r : AHProof.Colours I × X → Y)
+  (hr : ∀ (b : AHProof.Colours I), ∀ x ∈ E, ↑b (C x) = false → ↑b (C (u x)) = true → r (b, x) = r (b, u x)) :
+  ∃ P, Fintype.card (AHProof.Colours I × X) < 2 * P.card ∧ ∀ x ∈ P, ∃ y, y ≠ x ∧ r y = r x
+'AHProof.paired_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.many_words {D G : Type} [Fintype D] [Fintype G] [Nonempty D] (P : G → Finset D) (δ : ℝ)
+  (h : ∀ (g : G), δ * ↑(Fintype.card D) < ↑(P g).card) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, ∃ S, Fintype.card D ^ n ≤ 2 * S.card ∧ ∀ w ∈ S, ∀ (g : G), δ * ↑n ≤ ↑{i | w i ∈ P g}.card
+'AHProof.many_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.image_count {D Y : Type} [Fintype D] [DecidableEq Y] {n : ℕ} (P : Finset D) (r : D → Y)
+  (hp : ∀ x ∈ P, ∃ y, y ≠ x ∧ r y = r x) (S : Finset (Fin n → D)) (δ : ℝ) (hs : ∀ w ∈ S, δ * ↑n ≤ ↑{i | w i ∈ P}.card) :
+  ↑(Finset.image (fun w i => r (w i)) S).card * 2 ^ (δ * ↑n) ≤ ↑(Fintype.card D) ^ n
+'AHProof.image_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.packing {G I X Y : Type} [Fintype G] [Fintype I] [Fintype X] [DecidableEq I] [DecidableEq X] [DecidableEq Y]
+  [Nonempty I] [Nonempty X] (C : X → I) (E : G → Finset X) (u : G → X → X) (hu : ∀ (g : G), Set.InjOn (u g) ↑(E g))
+  (hc : ∀ (g : G), ∀ x ∈ E g, C x ≠ C (u g x))
+  (hd : ∀ (g : G), (2 ^ Fintype.card I - 1) * Fintype.card X < 2 ^ Fintype.card I * (E g).card)
+  (r : G → AHProof.Colours I × X → Y)
+  (hr :
+    ∀ (g : G) (b : AHProof.Colours I),
+      ∀ x ∈ E g, ↑b (C x) = false → ↑b (C (u g x)) = true → r g (b, x) = r g (b, u g x)) :
+  ∃ δ,
+    1 / 2 < δ ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        ∃ S,
+          Fintype.card (AHProof.Colours I × X) ^ n ≤ 2 * S.card ∧
+            ∀ (g : G),
+              ↑(Finset.image (fun w i => r g (w i)) S).card * 2 ^ (δ * ↑n) ≤ ↑(Fintype.card (AHProof.Colours I × X)) ^ n
+'AHProof.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.exponent_gap {δ : ℝ} (hδ : 1 / 2 < δ) : ∃ ν, 0 < ν ∧ ν < 2 ∧ 1 < ν * δ
+'AHProof.exponent_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.transcendental_of_estimate (p : ℕ) [hp : Fact (Nat.Prime p)]
+  (bound : ArtinHasse.AlgebraicIntegerEstimate p) : Transcendental ℚ (ArtinHasse.E ↑p)
+'ArtinHasse.transcendental_of_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.zpow_transcendental_of_estimate (p : ℕ) [hp : Fact (Nat.Prime p)]
+  (bound : ArtinHasse.AlgebraicIntegerEstimate p) {n : ℤ} (hn : n ≠ 0) : Transcendental ℚ (ArtinHasse.E ↑p ^ n)
+'ArtinHasse.zpow_transcendental_of_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.det_norm_obstruction {F : Type} [Field F] [NumberField F] (p : ℕ) [Fact (Nat.Prime p)] {I : Type} [Fintype I]
+  [DecidableEq I] (Z : Matrix I I F) (hint : ∀ (i j : I), IsIntegral ℤ (Z i j)) (A B : ℝ) (hgap : A + B < 0)
+  (hr : ∀ (σ : F →ₐ[ℚ] ℂ), ‖(Z.map ⇑σ).det‖ ≤ Real.exp A) (hp : ∀ (σ : F →ₐ[ℚ] ℂ_[p]), ‖(Z.map ⇑σ).det‖ ≤ Real.exp B) :
+  Z.det = 0
+'AHProof.det_norm_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.lattice_digits {ι G : Type} [Fintype ι] [Fintype G] [Nonempty ι] (v : G → ι → ℤ) (hv : ∀ (g : G), v g ≠ 0) :
+  ∃ D x,
+    ∃ (_ : Nonempty D),
+      ∃ a b,
+        Function.Injective a ∧
+          ∃ δ,
+            1 / 2 < δ ∧
+              ∀ᶠ (n : ℕ) in Filter.atTop,
+                ∃ S,
+                  Fintype.card D ^ n ≤ 2 * S.card ∧
+                    ∀ (g : G),
+                      ↑(Finset.image (fun w i => AHProof.projection a b (v g) (w i)) S).card * 2 ^ (δ * ↑n) ≤
+                        ↑(Fintype.card D) ^ n
+'AHProof.lattice_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.choose_cutoffs (P δ ν : ℝ) (hP : 2 ^ δ < P) (hν : 0 < ν) (hgap : 1 < ν * δ) :
+  ∃ l,
+    0 < l ∧
+      ∃ θ D A,
+        0 < ↑θ ∧
+          ↑θ < ↑D ∧ ↑D < 1 ∧ 0 < ↑A ∧ P * ↑θ ^ l > 1 ∧ 2 * ↑A ^ l < 1 ∧ P * ↑D ^ l < 2 ^ δ ∧ 1 - ↑A < ν * (↑D - ↑θ)
+'AHProof.choose_cutoffs' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.lattice_centres {ι G : Type} [Fintype ι] [Fintype G] [Nonempty ι] (v : G → ι → ℤ) (hv : ∀ (g : G), v g ≠ 0) :
+  ∃ d B δ,
+    0 < d ∧
+      1 < B ∧
+        1 / 2 < δ ∧
+          ∀ᶠ (n : ℕ) in Filter.atTop,
+            ∃ T S a f,
+              d ^ n ≤ 2 * S.card ∧
+                S.card ≤ d ^ n ∧
+                  Function.Injective a ∧
+                    (∀ (z : T), f z < B ^ n ∧ ∀ (j : ι), (a z j).natAbs < B ^ n) ∧
+                      (Finset.image f S).card ≤ 2 ^ n ∧
+                        ∀ (g : G), ↑(Finset.image (fun z j => a z j - ↑(f z) * v g j) S).card * 2 ^ (δ * ↑n) ≤ ↑d ^ n
+'AHProof.lattice_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.embedded_sum {ℓ : ℕ} [hℓ : Fact (Nat.Prime ℓ)] {Ξ : ℚ_[ℓ]} (hΞ : ‖Ξ‖ ≤ ‖↑ℓ‖ ^ 2) (b : ℂ_[ℓ]) {m : ℕ}
+  (p : Fin m → ℤ) (q T : Fin m → ℕ) (j s : ℕ) (β : Fin m → ℕ) (h : ℕ) (α : Fin m → ℕ) (𝒜 : Finset (Fin m →₀ ℕ))
+  (h𝒜 : ∀ (a : Fin m →₀ ℕ), (∀ (i : Fin m), a i ≤ α i) → a ∈ 𝒜) :
+  have ι := algebraMap ℚ_[ℓ] ℂ_[ℓ];
+  HasSum
+    (fun d =>
+      ∑ a ∈ 𝒜, b ^ h * ι (RidoutPadic.Analytic.colCoef ℓ a d h α) * ι (RidoutPadic.Analytic.lam Ξ p q T j s β a d))
+    ((b * ι (ArtinHasse.pExp Ξ) ^ j) ^ h *
+      ↑(RidoutPadic.ratEntry 1 (fun i => ↑j * (↑(p i) / ↑(q i))) (fun i => RidoutPadic.truncLog (T i)) s β h α))
+'AHProof.embedded_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.embedded_bound {ℓ : ℕ} [hℓ : Fact (Nat.Prime ℓ)] {Ξ : ℚ_[ℓ]} {v : ℕ} (hx : ‖Ξ‖ ≤ ↑ℓ ^ (-↑v)) (b : ℂ_[ℓ])
+  (hb : ‖b‖ ≤ 1) {m : ℕ} (p : Fin m → ℤ) (q T : Fin m → ℕ) {t v0 F : ℝ} {w : Fin m → ℝ} (ht : 0 ≤ t) (hv0 : 0 < v0)
+  (hF : 0 < F) (hT : ∀ (i : Fin m), F * w i ≤ ↑(T i) * v0) (hq : ∀ (i : Fin m), ¬ℓ ∣ q i)
+  (hpq : ∀ (i : Fin m), ‖↑(p i) - ↑(q i) * Ξ‖ ≤ Real.exp (-(t * w i))) (j s : ℕ) (β : Fin m → ℕ) (a : Fin m →₀ ℕ)
+  (d h : ℕ) (α : Fin m → ℕ) :
+  have ι := algebraMap ℚ_[ℓ] ℂ_[ℓ];
+  ‖b ^ h * ι (RidoutPadic.Analytic.colCoef ℓ a d h α) * ι (RidoutPadic.Analytic.lam Ξ p q T j s β a d)‖ ≤
+    Real.exp
+      (-(t * ∑ i, w i * (↑(a i) - ↑(β i))) - (↑v - 1 / (↑ℓ - 1)) * ↑d * Real.log ↑ℓ +
+        ↑s * RidoutPadic.Analytic.logRadius ℓ v t v0 F)
+'AHProof.embedded_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.ordinary_expansion {m : ℕ} (T e β α : Fin m → ℕ) (j s h L : ℕ) (hh : h ≤ L) (y : ℂ) (z : Fin m → ℂ)
+  (S : Finset (Fin m →₀ ℕ)) (hS : ∀ (a : Fin m →₀ ℕ), (∀ (i : Fin m), a i ≤ α i) → a ∈ S) :
+  y ^ h *
+      ((∏ i, ↑(T i).lcmUpto ^ e i) *
+        OAI.PiExponent.InterpolationMatrix.entry z (fun i => OAI.PiExponent.InterpolationMatrix.truncatedLog (T i)) j s
+          β h α) =
+    ∑ a ∈ S,
+      ∑ r ∈ Finset.range (L + 1),
+        AHProof.grouped T e β s L y a r * if r = h then MuBLog.Arith.centerFactor (fun i => ↑j * z i) a α else 0
+'AHProof.ordinary_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.ordinary_bound {m : ℕ} (K : ℕ) (w0 H : ℝ) (w : Fin m → ℝ) (T β : Fin m → ℕ) (p : Fin m → ℤ)
+  (c : OAI.PiExponent.InterpolationMatrix.Column w0 w H) (j s L : ℕ) (hj : j < K) (a : Fin m →₀ ℕ)
+  (ha : a ∈ MuBLog.Arith.labels w H) (Hgt : Fin m → ℕ) (wstar : ℝ) (hw0 : 0 < w0) (hw : ∀ (i : Fin m), 0 < w i)
+  (hp : ∀ (i : Fin m), |↑(p i)| ≤ ↑(Hgt i)) (hH1 : ∀ (i : Fin m), 1 ≤ Hgt i)
+  (hlogw : ∀ (i : Fin m), Real.log ↑(Hgt i) ≤ w i) (hws0 : 0 < wstar) (hws : ∀ (i : Fin m), wstar ≤ w i) (y : ℂ) :
+  ‖AHProof.grouped T (fun i => ⌊H / w i⌋₊) β s L y a (↑c 0) *
+        MuBLog.Arith.centerFactor (fun i => ↑j * ↑(p i)) a fun i => ↑c i.succ‖ ≤
+    ‖y‖ ^ ↑c 0 *
+      ((↑L + 1) *
+        (↑(RidoutPadic.clearingDenominator w T H) *
+          Real.exp (H * AHProof.realCost K w0 wstar 1 w T + H - ∑ i, w i * ↑(a i))))
+'AHProof.ordinary_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ArtinHasse.value : {p : ℕ} → [hp : Fact (Nat.Prime p)] → PowerSeries ℚ_[p] → ℚ_[p] → ℚ_[p] :=
+fun {p} [Fact (Nat.Prime p)] F t => ∑' (n : ℕ), (PowerSeries.coeff n) F * t ^ n
+def ArtinHasse.AH.{u_2} : (K : Type u_2) → [Field K] → ℕ → PowerSeries K :=
+fun K [Field K] p => ArtinHasse.solution (ArtinHasse.lacunary K p)
+def ArtinHasse.logAH.{u_2} : (K : Type u_2) → [Field K] → ℕ → PowerSeries K :=
+fun K [Field K] p => PowerSeries.mk fun n => (PowerSeries.coeff n) (ArtinHasse.lacunary K p) / ↑n
+ArtinHasse.AH_eq_formalExp.{u_1} {K : Type u_1} [Field K] {p : ℕ} [CharZero K] (hp : 2 ≤ p) :
+  ArtinHasse.AH K p = ArtinHasse.formalExp (ArtinHasse.logAH K p)
+'ArtinHasse.AH_eq_formalExp' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.E_ne_zero {p : ℕ} [hp : Fact (Nat.Prime p)] {t : ℚ_[p]} (ht : ‖t‖ < 1) : ArtinHasse.E t ≠ 0
+'ArtinHasse.E_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.Grid.minor {E : Type} [Field E] [NumberField E] (a : AHProof.Grid.Shape) (k : Fin a.K → ℕ) (y : Fin a.K → E)
+  (hy : Function.Injective y) (hy0 : ∀ (i : Fin a.K), y i ≠ 0) (p : Fin a.m → ℤ) (hHq : ∀ (i : Fin a.m), 2 ≤ a.q ↑i)
+  (F0 : ℝ) (hFθ : 2 < F0 * ↑a.theta) (L : ℝ) :
+  have q := fun i => a.q ↑i;
+  ∃ H, L ≤ ↑H ∧ ∃ f, (AHProof.algMat (OAI.PiExponent.MatrixArithmetic.truncationOrders q F0 ↑a.v0) p k y f).det ≠ 0
+'AHProof.Grid.minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.atInfinity {m K : ℕ} {w0 v0 θ H : ℝ} {w : Fin m → ℝ} {E : Type} [Field E] [NumberField E] (J U : ℕ)
+  (T : Fin m → ℕ) (p : Fin m → ℤ) (idx : Fin K → Fin J) (mark : Fin J → ℕ) (hm : ∀ (i : Fin J), mark i < U)
+  (y : Fin K → E)
+  (sel : OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H → OAI.PiExponent.InterpolationMatrix.Column w0 w H)
+  (τ : E →ₐ[ℚ] ℂ) (G : ℝ) (hG : 0 ≤ G) (hy : ∀ (i : Fin K), ‖τ (y i)‖ ≤ Real.exp G) (Hgt : Fin m → ℕ) (wstar : ℝ)
+  (hw0 : 0 < w0) (hw : ∀ (i : Fin m), 0 < w i) (hp : ∀ (i : Fin m), |↑(p i)| ≤ ↑(Hgt i))
+  (hH1 : ∀ (i : Fin m), 1 ≤ Hgt i) (hlogw : ∀ (i : Fin m), Real.log ↑(Hgt i) ≤ w i) (hws0 : 0 < wstar)
+  (hws : ∀ (i : Fin m), wstar ≤ w i) (hH : 0 < H) (A η : ℝ) (hA : 0 < A)
+  (hc :
+    ↑(J * (⌊H / w0⌋₊ + 1) * (OAI.PiExponent.realWeightedSimplex w (A * H)).card) ≤
+      η * ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H))) :
+  have M := Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H);
+  ‖((AHProof.scaleMat T p (mark ∘ idx) y sel).map ⇑τ).det‖ ≤
+    Real.exp
+      (↑M *
+        (Real.log ↑M + Real.log (AHProof.labelCount J w w0 H) + Real.log (↑⌊H / w0⌋₊ + 1) +
+            Real.log ↑(RidoutPadic.clearingDenominator w T H) +
+          H * (G / w0 + AHProof.realCost U w0 wstar 1 w T + 1 - A * (1 - η))))
+'AHProof.atInfinity' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.atPrime {m K : ℕ} {w0 v0 θ H : ℝ} {w : Fin m → ℝ} {E : Type} [Field E] [NumberField E] {ℓ : ℕ}
+  [hℓ : Fact (Nat.Prime ℓ)] (J : ℕ) (T : Fin m → ℕ) (p : Fin m → ℤ) (k : Fin K → ℕ) (idx : Fin K → Fin J)
+  (b : Fin J → ℂ_[ℓ]) (hb : ∀ (i : Fin J), ‖b i‖ ≤ 1) (y : Fin K → E)
+  (sel : OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H → OAI.PiExponent.InterpolationMatrix.Column w0 w H)
+  (τ : E →ₐ[ℚ] ℂ_[ℓ]) (Ξ : ℚ_[ℓ]) (hx : ‖Ξ‖ ≤ ‖↑ℓ‖ ^ 2)
+  (hy : ∀ (i : Fin K), τ (y i) = b (idx i) * (algebraMap ℚ_[ℓ] ℂ_[ℓ]) (ArtinHasse.pExp Ξ) ^ k i) (t F : ℝ) (ht : 0 < t)
+  (hv0 : 0 < v0) (hF : 0 < F) (hT : ∀ (i : Fin m), F * w i ≤ ↑(T i) * v0)
+  (hpq : ∀ (i : Fin m), ‖↑(p i) - Ξ‖ ≤ Real.exp (-(t * w i))) (hw0 : 0 < w0) (hw : ∀ (i : Fin m), 0 < w i) (hθ : 0 < θ)
+  (hH : 0 < H) (A η : ℝ) (hA : 0 < A) (hA1 : A ≤ 1)
+  (hc :
+    ↑(J * (⌊H / (AHProof.localRate ℓ / t)⌋₊ + 1) * (OAI.PiExponent.realWeightedSimplex w (A * H)).card) ≤
+      η * ↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H))) :
+  ‖((AHProof.scaleMat T p k y sel).map ⇑τ).det‖ ≤
+    Real.exp
+      (↑(Fintype.card (OAI.PiExponent.InterpolationMatrix.Row K v0 θ w H)) *
+        (H * (t / F + RidoutPadic.Mprime.kappaL ℓ 2 / v0 + t * θ) - t * A * (1 - η) * H))
+'AHProof.atPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.conflict {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {E : Type} [Field E] [NumberField E] {K J C U : ℕ} {Ξ : ℚ_[ℓ]} {G t : ℝ}
+  (d : AHProof.Window ℓ K J C G t) (c : AHProof.Centres E Ξ K U J C G) (hK : 0 < K) (hJ : 0 < J) (hU : 0 < U)
+  (hG : 0 ≤ G) (ht : 0 < t) (hx : ‖Ξ‖ ≤ ‖↑ℓ‖ ^ 2) (a : AHProof.Grid.Shape) (em : a.m = d.m) (ek : a.K = K)
+  (ew : a.w0 = d.w) (ev : a.v0 = d.v) (et : a.theta = d.θ) (q : Fin d.m → ℕ)
+  (eq : ∀ (i : Fin d.m) (j : ℕ), ↑i = j → q i = a.q j) (hq : ∀ (i : Fin d.m), 2 ≤ q i) (X : ℝ) (hX : 0 < X)
+  (hwX : ∀ (i : Fin d.m), X ≤ OAI.PiExponent.MatrixArithmetic.logWeights q i)
+  (herr : ∀ (i : Fin d.m), ‖↑(q i) - Ξ‖ ≤ Real.exp (-(t * OAI.PiExponent.MatrixArithmetic.logWeights q i)))
+  (gap :
+    G / ↑d.w + OAI.PiExponent.Arithmetic.lcmConstant * d.F * ↑d.m / ↑d.v +
+              OAI.PiExponent.Arithmetic.lcmConstant * ∑ i, 1 / OAI.PiExponent.MatrixArithmetic.logWeights q i +
+            AHProof.realCost U (↑d.w) X 1 (OAI.PiExponent.MatrixArithmetic.logWeights q)
+              (OAI.PiExponent.MatrixArithmetic.truncationOrders q d.F ↑d.v) +
+          t / d.F +
+        RidoutPadic.Mprime.kappaL ℓ 2 / ↑d.v <
+      t * (↑d.D * (1 - d.η) - ↑d.θ) - (1 - ↑d.A * (1 - d.η))) :
+  False
+'AHProof.conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.exclude {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {E : Type} [Field E] [NumberField E] {K J C U : ℕ} {Ξ : ℚ_[ℓ]} {G t : ℝ}
+  (d : AHProof.Window ℓ K J C G t) (c : AHProof.Centres E Ξ K U J C G) (hK : 0 < K) (hJ : 0 < J) (hU : 0 < U)
+  (hG : 0 ≤ G) (ht : 0 < t) (hx : ‖Ξ‖ ≤ ‖↑ℓ‖ ^ 2) (hbad : AHProof.TooGood Ξ t) : False
+'AHProof.exclude' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.windows (ℓ d B : ℕ) [Fact (Nat.Prime ℓ)] (δ t g : ℝ) (hd : 0 < d) (hB : 1 < B) (ht : 0 < t) (hg : 0 ≤ g)
+  (hgap : 1 < t * δ) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (K C : ℕ), d ^ n ≤ 2 * K → ↑C * 2 ^ (δ * ↑n) ≤ ↑d ^ n → Nonempty (AHProof.Window ℓ K (2 ^ n) C (g * ↑B ^ n) t)
+'AHProof.windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.directions {M G : Type} [AddCommGroup M] [Finite G] (u : G → M) :
+  ∃ e r φ v, 0 < e ∧ Function.Injective ⇑φ ∧ ∀ (g : G), φ (v g) = e • u g
+'AHProof.directions' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.heightBox {E : Type} [Field E] [NumberField E] {r : ℕ} (φ : (Fin r → ℤ) →+ Additive Eˣ) :
+  ∃ g,
+    0 ≤ g ∧
+      ∀ (M : ℕ),
+        ∃ c,
+          c ≠ 0 ∧
+            ∀ (a : Fin r → ℤ), (∀ (j : Fin r), (a j).natAbs < M) → AHProof.BoundedInt (c * AHProof.valL φ a) (g * ↑M)
+'AHProof.heightBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.integral_small {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {x : ℂ_[ℓ]} (h : IsIntegral ℤ x) : ‖x‖ ≤ 1
+'AHProof.integral_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.normal_family {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {z : ℚ_[ℓ]} (hz : ‖z‖ ≤ ‖↑ℓ‖ ^ 2)
+  (ha : IsAlgebraic ℚ (ArtinHasse.pExp z)) :
+  ∃ L, FiniteDimensional ℚ ↥L ∧ ∃ u, ∀ (τ : ↥L →ₐ[ℚ] ℂ_[ℓ]), τ ↑(u τ) = AHProof.evalP z
+'AHProof.normal_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.assemble {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {E : Type} [Field E] [NumberField E] {r : ℕ} {Ξ : ℚ_[ℓ]}
+  {φ : (Fin r → ℤ) →+ Additive Eˣ} {v : (E →ₐ[ℚ] ℂ_[ℓ]) → Fin r → ℤ} (hΞ : ‖Ξ‖ ≤ ‖↑ℓ‖ ^ 2) (hφ : Function.Injective ⇑φ)
+  (hv : ∀ (τ : E →ₐ[ℚ] ℂ_[ℓ]), τ (AHProof.valL φ (v τ)) = AHProof.evalP Ξ) {T : Type} (S : Finset T) (a : T → Fin r → ℤ)
+  (f : T → ℕ) (ha : Function.Injective a) (U J C : ℕ) (G : ℝ) (c : E) (hc : c ≠ 0)
+  (hint : ∀ (x : T), AHProof.BoundedInt (c * AHProof.valL φ (a x)) G) (hf : ∀ (x : T), f x < U)
+  (hj : (Finset.image f S).card ≤ J)
+  (hp : ∀ (τ : E →ₐ[ℚ] ℂ_[ℓ]), (Finset.image (fun x j => a x j - ↑(f x) * v τ j) S).card ≤ C) :
+  Nonempty (AHProof.Centres E Ξ S.card U J C G)
+'AHProof.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.multiplicative_exclusion {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {E : Type} [Field E] [NumberField E] {r : ℕ} {Ξ : ℚ_[ℓ]}
+  (hΞ : ‖Ξ‖ ≤ ‖↑ℓ‖ ^ 2) (hne : Ξ ≠ 0) (φ : (Fin r → ℤ) →+ Additive Eˣ) (hφ : Function.Injective ⇑φ)
+  (v : (E →ₐ[ℚ] ℂ_[ℓ]) → Fin r → ℤ) (hv : ∀ (τ : E →ₐ[ℚ] ℂ_[ℓ]), τ (AHProof.valL φ (v τ)) = AHProof.evalP Ξ) :
+  ∃ t, 0 < t ∧ t < 2 ∧ ¬AHProof.TooGood Ξ t
+'AHProof.multiplicative_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.conjugate_exclusion {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {E : Type} [Field E] [NumberField E] {z : ℚ_[ℓ]}
+  (hz : ‖z‖ ≤ ‖↑ℓ‖ ^ 2) (hne : z ≠ 0) (u : (E →ₐ[ℚ] ℂ_[ℓ]) → Eˣ)
+  (hu : ∀ (τ : E →ₐ[ℚ] ℂ_[ℓ]), τ ↑(u τ) = AHProof.evalP z) : ∃ e t, 0 < e ∧ 0 < t ∧ t < 2 ∧ ¬AHProof.TooGood (↑e * z) t
+'AHProof.conjugate_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+AHProof.descent {p : ℕ} [Fact (Nat.Prime p)] (z : ℚ_[p]) (e : ℕ) (t : ℝ) (he : 0 < e) (ht : 0 < t) (ht' : t < 2)
+  (h : ¬AHProof.TooGood (↑e * z) t) : ∃ N, ∀ (A : ℕ), N < A → 1 ≤ ‖z - ↑A‖ * ↑A ^ 2
+'AHProof.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.algebraic_exponential_estimate (p : ℕ) [Fact (Nat.Prime p)] : ArtinHasse.AlgebraicIntegerEstimate p
+'ArtinHasse.algebraic_exponential_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.E_p_transcendental (p : ℕ) [Fact (Nat.Prime p)] : Transcendental ℚ (ArtinHasse.E ↑p)
+'ArtinHasse.E_p_transcendental' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.E_p_zpow_transcendental (p : ℕ) [Fact (Nat.Prime p)] {n : ℤ} (hn : n ≠ 0) :
+  Transcendental ℚ (ArtinHasse.E ↑p ^ n)
+'ArtinHasse.E_p_zpow_transcendental' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.algebraic_power_iff (p : ℕ) [Fact (Nat.Prime p)] (n : ℤ) : IsAlgebraic ℚ (ArtinHasse.E ↑p ^ n) ↔ n = 0
+'ArtinHasse.algebraic_power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ArtinHasse.lacunary.{u_2} : (K : Type u_2) → [CommRing K] → ℕ → PowerSeries K :=
+fun K [CommRing K] p => PowerSeries.mk fun n => if ∃ j, p ^ j = n then 1 else 0
+def ArtinHasse.formalExp.{u_1} : {K : Type u_1} → [Field K] → PowerSeries K → PowerSeries K :=
+fun {K} [Field K] L => PowerSeries.mk fun n => (PowerSeries.coeff n) (ArtinHasse.partialExp L (n + 1))
+def ArtinHasse.partialExp.{u_1} : {K : Type u_1} → [Field K] → PowerSeries K → ℕ → PowerSeries K :=
+fun {K} [Field K] L m => ∑ i ∈ Finset.range m, PowerSeries.C (↑i.factorial)⁻¹ * L ^ i

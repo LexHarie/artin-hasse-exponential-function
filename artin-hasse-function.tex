@@ -1,0 +1,1955 @@
+% Original project by Lex Harie Pisco, May 2023.
+% Revised December 2026. Bibliography and numerical tables are self-contained.
+% Compile with Tectonic, or run pdflatex twice.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[bookmarksnumbered,hidelinks]{hyperref}
+\hypersetup{pdftitle={The Artin-Hasse exponential: from coefficients to transcendence at the prime},
+  pdfauthor={Lex Harie Pisco},pdfsubject={Integrality, reduction and p-adic values}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Cp}{\mathbb C_p}
+\newcommand{\pabs}[1]{\lvert #1\rvert_p}
+\newcommand{\Ep}{\overline E}
+
+\newcommand{\ee}{\exp_p}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\hgt}{\operatorname{ht}}
+
+
+\newcommand{\smallheading}[1]{\paragraph{#1}}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=9000
+\clubpenalty=9000
+\raggedbottom
+
+\newcommand{\proofurl}{https://github.com/LexHarie/artin-hasse-exponential-function}
+\makeatletter
+\def\ps@firstpage{%
+  \let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\vbox{\hsize=\textwidth
+    \hbox to \textwidth{\hfil\footnotesize
+      \href{\proofurl}{Main theorem verified in Lean 4\enspace$\cdot$\enspace
+      \texttt{github.com/LexHarie/artin-hasse-exponential-function}}\hfil}%
+    \nointerlineskip\vskip 12pt\hbox to \textwidth{\hfil\thepage\hfil}}}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\title{The Artin--Hasse exponential\\[2pt]
+\large From coefficients to transcendence at the prime}
+\author{Lex Harie Pisco}
+\date{May 2023, revised December 2026}
+\begin{document}
+\maketitle
+\thispagestyle{firstpage}
+\begin{abstract}
+The Artin--Hasse exponential is defined by a formal composition.
+At the prime $2$, evaluating that composition in two natural orders
+gives different answers. Taking a suitable power resolves the discrepancy
+and reveals a sequence of unusually good integer approximations to a
+$p$-adic logarithm. We prove that if $\xi\in p^2\Z_p$ and $\ee(\xi)$ is
+algebraic, then $A^2\pabs{\xi-A}\ge1$ for all sufficiently large positive
+integers $A$. The proof uses a single interpolation determinant whose
+rows can be grouped differently at each embedding above $p$.
+It follows that $E(p)$ and every nonzero integer power of $E(p)$
+are transcendental over $\Q$ for every prime $p$.
+\end{abstract}
+
+\section{Introduction}
+Fix a prime $p$. The Artin--Hasse exponential is the series
+\begin{equation}\label{eq:def}
+ L(x)=\sum_{j\ge0}\frac{x^{p^j}}{p^j},\qquad
+ E(x)=\exp L(x)=\sum_{n\ge0}u_nx^n .
+\end{equation}
+What happens when we put $x=p$? At $p=2$ the first three terms
+of $E$ are $1+x+x^2$. They give $E(2)\equiv7\pmod8$, provided
+the later coefficients are $2$-integral. On the other hand,
+$L(2)=2+2+4+32+\cdots$ is divisible by $8$. Its usual $2$-adic
+exponential is congruent to $1$ modulo $8$. Both calculations are
+correct. The order of summation matters.
+
+We will see why the discrepancy disappears after taking the $p$th
+power. The resulting identity $E(p)^p=\ee(pL(p))$ lets us decide
+the arithmetic nature of the value at the prime.
+
+\begin{theorem}[Main theorem]\label{cor:trans}
+For every prime $p$ and every nonzero integer $k$, the number
+$E(p)^k\in\Q_p$ is transcendental over $\Q$.
+\end{theorem}
+
+The exception $k=0$ gives $1$. Our proof begins with the denominators
+in \eqref{eq:def}. Once we understand their cancellation, we can compute
+digits of $E(p)$ with a guaranteed precision. Any finite sequence of
+digits can still be continued to a rational number. The decisive
+information comes from the gaps between successive terms of $L(p)$.
+These gaps make the logarithm exceptionally close to certain integers,
+and the determinant argument in Sections~\ref{sec:interpolation} and~\ref{sec:algebraic}
+shows why an algebraic exponential would forbid this.
+
+For readers interested in the value at the prime, the three steps
+are the identity \eqref{eq:scaled}, the approximations
+\eqref{eq:smalllog} and the lower bound in Theorem~\ref{thm:algest}.
+The final sections ask how the picture changes when the input varies,
+or when we prescribe a rational output.
+
+\clearpage
+\section{Building the series one coefficient at a time}\label{sec:formal}
+To find $u_n$ we need only the terms of $L$ of degree at most $n$
+and the first $n+1$ terms of the exponential. This finite calculation
+is the starting point for both the proofs and the numerical work.
+
+Let $R$ be a commutative ring with identity. We use $[x^n]f$ for the
+coefficient of $x^n$ in $f$. A series $f=\sum_{n\ge0}a_nx^n$ in $R[[x]]$
+specifies a sequence of coefficients. No topology on $R$ is needed.
+
+\subsection{Ring operations and inverses}
+If $g=\sum b_nx^n$, define
+\[
+ [x^n](f+g)=a_n+b_n,\qquad [x^n](fg)=\sum_{i=0}^n a_i b_{n-i}.
+\]
+Each sum is finite. For a third series $h=\sum c_nx^n$, either association
+of the triple product has coefficient $\sum_{i+j+k=n}a_ib_jc_k$.
+Commutativity and distributivity follow by rearranging finite sums in $R$.
+The constant series $0$ and $1$ are the identities, and negating the
+coefficients gives the additive inverse. Thus $R[[x]]$ is a ring.
+
+\begin{prop}\label{prop:unit}
+A series $f$ is a unit exactly when $f(0)=a_0$ is a unit in $R$.
+\end{prop}
+\begin{proof}
+The constant coefficient of $fg=1$ requires $a_0b_0=1$. Conversely, put
+$b_0=a_0^{-1}$ and set $b_n=-a_0^{-1}\sum_{i=1}^n a_ib_{n-i}$ for $n\ge1$.
+These equations determine $g$ uniquely and give $fg=1$ in every degree.
+For example, $(1-x)^{-1}=\sum_{n\ge0}x^n$.
+\end{proof}
+
+\subsection{Substitution in one or several variables}
+An element of $R[[x_1,\ldots,x_s]]$ assigns a coefficient to each monomial
+$x_1^{i_1}\cdots x_s^{i_s}$ with nonnegative exponents. Each monomial
+admits only $\prod_j(i_j+1)$ ordered factorizations into two monomials.
+The preceding ring argument therefore applies in any finite number of variables.
+
+\begin{prop}
+The formal sum $\sum_{n\ge0}a_n g^n$ is defined coefficient by coefficient
+for \emph{every} $\sum a_nt^n\in R[[t]]$ exactly when $g(0)$ is nilpotent.
+\end{prop}
+\begin{proof}
+Write $g=c+h$ with $h(0)=0$. If $c^e=0$, a term in $(c+h)^n$ of total
+degree at most $d$ can use at most $d$ factors of $h$ and fewer than $e$
+factors of $c$. Hence only $n<d+e$ matter. Conversely, substituting into
+$\sum_{n\ge0}t^n$ requires all but finitely many $c^n$ to vanish for the
+constant coefficient to be a finite sum.
+\end{proof}
+Over a field this says $g(0)=0$. It covers $x^2$, $x+x^3$, $\sum_{i\ge1}x^i$
+and $x+y$. In the last case $[x^iy^j]f(x+y)=\binom{i+j}{i}a_{i+j}$.
+
+\subsection{The formal exponential and logarithm}\label{sec:formallog}
+
+We distinguish identities of series from identities of their values. For a
+$\Q$-algebra the formal series are
+\[
+ \exp x=\sum_{n\ge0}\frac{x^n}{n!},\qquad
+ \log(1+x)=\sum_{n\ge1}(-1)^{n+1}\frac{x^n}{n}.
+\]
+The binomial theorem gives $[x^iy^j]\exp(x+y)=1/(i!j!)$, so
+$\exp(x+y)=\exp(x)\exp(y)$. Formal differentiation gives
+$(\exp x)'=\exp x$ and $(\log(1+x))'=1/(1+x)$. The chain rule follows
+by applying the polynomial rule in each fixed degree. Thus
+$\log(\exp x)$ has derivative one and constant term zero. It equals $x$.
+The series $\exp x-1$ has linear coefficient one and hence a unique
+compositional inverse, found one coefficient at a time. This proves the
+reverse identity $\exp(\log(1+x))=1+x$. Substituting the two logarithms
+in the addition law now gives
+\[
+ \log((1+x)(1+y))=\log(1+x)+\log(1+y).
+\]
+
+\subsection{Where the denominators first appear}
+Differentiating \eqref{eq:def} replaces every denominator $p^j$ by a
+factor that cancels it. Comparing coefficients in $xE'=E\,xL'$ gives
+
+\begin{equation}\label{eq:coeff}
+  \frac{xE'(x)}{E(x)}=\sum_{j\ge0}x^{p^j},\qquad
+  n u_n=\sum_{p^j\le n}u_{n-p^j}\quad(n\ge1),\qquad u_0=1 .
+\end{equation}
+
+For $1\le n<p$ this says $u_n=u_{n-1}/n$, so $u_n=1/n!$.
+The first extra summand appears at $n=p$, where
+\[
+ u_p=\frac{1}{p!}+\frac{1}{p}
+     =\frac{1+(p-1)!}{p!}.
+\]
+Pairing nonzero residues with their inverses gives
+$(p-1)!\equiv-1\pmod p$. Thus the factor $p$ cancels.
+For $p=2$ this gives $u_2=1$, the coefficient used in the introduction.
+What forces the cancellation at every later multiple of $p$?
+
+Two distinct questions arise. We want to know whether each $u_n$ is
+integral at $p$, and whether the values $u_n\bmod p$ can then be
+predicted by a fixed linear rule. The second question has a useful
+algebraic formulation.
+
+\subsection{Rational functions and recurrences}\label{sec:rec}
+Over a field $k$, a reduced fraction $P/Q$ in $k(x)$ has a unique expansion
+in $k[[x]]$ if $Q(0)\ne0$, by Proposition~\ref{prop:unit}. If $Q(0)=0$,
+then $P(0)\ne0$ and $Qf=P$ is impossible. Normalize
+$Q=1-\sum_{j=1}^m c_jx^j$. Comparing coefficients above $\deg P$ gives
+$a_n=\sum_{j=1}^m c_ja_{n-j}$ for all sufficiently large $n$.
+Conversely, such a recurrence makes $Qf$ a polynomial. For instance,
+$(1+2x)/(1+x^2)=1+2x-x^2-2x^3+x^4+\cdots$ has $a_n=-a_{n-2}$ for $n\ge2$.
+
+\section{From residues to convergent series}\label{sec:integers}
+An ordinary integer has a residue modulo every $p^n$. We can run this
+observation backwards and use compatible residues to define a number.
+This gives a precise meaning to knowing a value to $n$ digits, and to
+summing a series by computing each of those digits.
+
+\subsection{Digits and units}
+
+The ring of $p$-adic integers is
+\[
+ \Z_p=\left\{(r_1,r_2,\ldots)\ \middle|\ 
+ r_n\in\Z/p^n\Z,\quad r_{n+1}\equiv r_n\pmod{p^n}\right\}.
+\]
+Reduction respects sums and products. Consequently the coordinatewise ring
+operations preserve compatibility, and the ring laws hold in each coordinate.
+Mapping an integer to its residues gives an injection, since only zero is
+divisible by every power of $p$. Congruence modulo $p^n$ means agreement
+in the $n$th coordinate, hence also in every earlier coordinate.
+
+Choose the representative $0\le r_n<p^n$ and put $r_0=0$.
+Compatibility gives $r_{n+1}=r_n+d_np^n$ for a unique digit
+$0\le d_n<p$. Thus the notation $\sum_{i\ge0}d_ip^i$ records the residues
+$r_n=\sum_{i<n}d_i p^i$. Conversely these partial sums always define
+compatible residues. Shifting the digits one place multiplies by $p$.
+In particular the elements congruent to zero modulo $p^k$ are exactly
+$p^k\Z_p$.
+
+\begin{prop}
+An element of $\Z_p$ is a unit precisely when its first digit is nonzero.
+Every nonzero $a$ has a unique expression $a=p^ku$ with $k\ge0$ and
+$u$ a unit. In particular $\Z_p$ is an integral domain.
+\end{prop}
+\begin{proof}
+An inverse must remain an inverse modulo $p$. Conversely a nonzero first
+digit makes $r_n$ prime to $p$, so $r_n$ is invertible modulo every
+corresponding $p^n$. The inverses agree under reduction by uniqueness.
+For $a\ne0$, let $k$ be its first nonzero digit index. Removing the initial
+$k$ zeros gives the unique unit $u$. Products of units remain units, so
+$(p^ku)(p^\ell v)=p^{k+\ell}uv$ has a nonzero digit at index $k+\ell$.
+\end{proof}
+For example, the sequence $(1,4,13,40,\ldots)$ in $\Z_3$ has every digit
+equal to one. Its inverse is $-2=(1,7,25,79,\ldots)$, as
+$-2(1+3+\cdots+3^{n-1})=1-3^n$.
+
+\paragraph{Lifting a simple root.}
+We will need roots of unity in \S\ref{sec:conditional}.
+Fermat's congruence on the first coordinate gives $a^p\equiv a\pmod p$.
+It can fail modulo $p^2$, as $a=p$ shows. To preserve a polynomial
+congruence at higher precision one may have to change the next digit.
+
+\begin{theorem}[Hensel's lemma]\label{thm:hensel}
+Let $f\in\Z_p[x]$ and suppose $f(a_1)\equiv0\pmod p$ and
+$f'(a_1)\not\equiv0\pmod p$. There is exactly one root in $a_1+p\Z_p$.
+\end{theorem}
+\begin{proof}
+Given a root $a_n$ modulo $p^n$ in this class, try $a_{n+1}=a_n+tp^n$.
+Since $2n\ge n+1$, the binomial theorem gives
+\[
+ f(a_n+tp^n)\equiv f(a_n)+tp^nf'(a_n)\pmod{p^{n+1}}.
+\]
+The derivative remains a unit. The next digit is
+$t\equiv-(f(a_n)/p^n)f'(a_n)^{-1}\pmod p$, possibly zero.
+The resulting compatible residues give a root in every coordinate,
+and any root in the class must make the same digit choices.
+\end{proof}
+
+\subsection{Measuring the accuracy of an approximation}\label{sec:field}
+
+Inverting $p$ gives $\Q_p=\Z_p[1/p]$. Its elements are fractions $a/p^m$
+with $a\in\Z_p$ and $m\ge0$, and $a/p^m=b/p^n$ precisely when $ap^n=bp^m$.
+Every nonzero element is uniquely $p^k u$ with $k\in\Z$ and
+$u\in\Z_p^\times$. Its inverse is $p^{-k}u^{-1}$, so this is a field.
+The injection of $\Z$ therefore extends to one of $\Q$.
+
+Set $v_p(p^ku)=k$, $v_p(0)=+\infty$ and $\pabs{x}=p^{-v_p(x)}$ with
+$\pabs0=0$. The valuation counts factors of $p$ in a nonzero integer.
+Since a product of units is a unit, $v_p(xy)=v_p(x)+v_p(y)$ and
+$v_p(a/b)=v_p(a)-v_p(b)$, independently of the presentation.
+Factoring the smaller power of $p$ from a sum leaves an integer in $\Z_p$,
+and leaves a unit if the powers differ. Thus
+\[
+ \pabs{xy}=\pabs x\pabs y,\qquad
+ \pabs{x+y}\le\max\{\pabs x,\pabs y\},
+\]
+with equality in the second formula for unequal sizes. This proves the
+triangle inequality for the metric $d_p(x,y)=\pabs{x-y}$. High powers
+of $p$ are small and their reciprocals are large. The closed unit disc is
+$\Z_p$, and the nonzero sizes in $\Q_p$ form $p^\Z$.
+
+\begin{prop}\label{prop:completion}
+The field $\Q_p$ is the completion of $\Q$ for $d_p$.
+\end{prop}
+\begin{proof}
+A Cauchy sequence in $\Z_p$ eventually stabilizes modulo each $p^n$.
+The stable residues are compatible and define a limit, since agreement
+modulo $p^n$ bounds the distance by $p^{-n}$. Every Cauchy sequence in
+$\Q_p$ is bounded by the ultrametric inequality applied to a tail and
+the finitely many earlier terms. Multiplying by a fixed power of $p$
+puts it in $\Z_p$. Dividing the limit back proves completeness.
+Truncating an integer after $n$ digits gives an ordinary integer within
+$p^{-n}$ of it. Dividing such approximations by $p^m$ proves density
+of $\Q$ in $\Q_p$.
+\end{proof}
+Equivalently, send a rational Cauchy sequence to its limit. Two sequences
+give the same limit exactly when their difference tends to zero. Sums and
+products pass to limits by the norm inequalities and boundedness, and
+$\big|\pabs x-\pabs y\big|\le\pabs{x-y}$ shows that the norm does too.
+
+\subsection{When are the digits periodic?}\label{sec:periodic}
+Each nonzero $x$ has a unique expansion $\sum_{i\ge k}d_ip^i$ with
+$k=v_p(x)$ and $d_k\ne0$, by shifting the digits of its unit. Zero has
+all digits zero. A repeating block of length $s$ starting at $m$ contributes
+$p^m B/(1-p^s)$, where $B$ is the integer represented by the block in
+increasing digit order. Thus an eventually periodic expansion is rational.
+
+Conversely, shift a rational number into $\Z_p$ and write it as $A_0/b$
+with $A_0,b\in\Z$, $b>0$ and $p\nmid b$. Choose $d_n$ by
+$bd_n\equiv A_n\pmod p$ and set $A_{n+1}=(A_n-bd_n)/p$. These are exactly
+the successive digits because $A_n/b=d_n+pA_{n+1}/b$.
+In ordinary absolute value $|A_n|\le\max(|A_0|,b)$ by induction.
+Only finitely many states can occur, so a state repeats and the subsequent
+digits repeat. Shifting the starting point back preserves eventual periodicity.
+
+\subsection{When can we rearrange a series?}\label{sec:conv}
+The distinction between the two calculations at $2$ turns on a
+convergence test. We state it in a form that also applies to extensions
+of $\Q_p$.
+
+\begin{lemma}[Term test]\label{lem:term}
+In a complete nonarchimedean field, $\sum b_n$ converges precisely when
+$b_n\to0$. Its absolute value is then at most $\sup_n|b_n|$.
+\end{lemma}
+\begin{proof}
+Successive differences of convergent partial sums tend to zero. Conversely
+$|\sum_{i=n+1}^m b_i|\le\max_{n<i\le m}|b_i|$ makes the partial sums Cauchy.
+The same inequality applied from the first term passes to the limit.
+\end{proof}
+More generally a countable family can be summed in any order if only
+finitely many terms have norm at least $\epsilon$ for each $\epsilon>0$.
+Indeed, once those terms are included, all finite enlargements change the
+sum by less than $\epsilon$. This observation justifies regrouping below.
+
+For instance, in a double series it suffices to check this finiteness
+condition on the individual terms before summing along rows or
+diagonals. Convergence of the two iterated sums alone gives no such
+guarantee.
+
+Write $D(a;r)$ and $D(a;r^-)$ for the sets where $\pabs{x-a}\le r$
+and $\pabs{x-a}<r$, respectively. For $r>0$ any point of either disc
+can serve as its centre, by the ultrametric inequality in both directions.
+Two intersecting discs are therefore nested. The complement of an open disc
+is a union of open discs of the same radius, and each closed disc contains
+an open disc about each of its points. Both kinds are open and closed.
+
+\paragraph{Radius and continuity.}
+For $f(x)=\sum a_nx^n\in\Q_p[[x]]$, put $A=\limsup_{n\to\infty}
+\pabs{a_n}^{1/n}$. Its radius of convergence is
+\[
+  R=A^{-1},\qquad 1/0=\infty,\qquad 1/\infty=0.
+\]
+For $0<c<R$, the $n$th roots of $\pabs{a_n}c^n$ are eventually bounded
+above by a fixed number below one. For $c>R$ they exceed a fixed number
+above one infinitely often. Taking $c=\pabs x$ and applying the term test
+proves the assertion. At $x=0$ the sum is $a_0$. The boundary requires
+a separate test.
+
+Choose $0<r<R$. Since $\pabs{a_n}r^n\to0$, the number
+$M_r=\sup_{n\ge1}\pabs{a_n}r^{n-1}$ is finite. Factoring $x^n-y^n$
+shows for $x,y\in D(0;r)$ that
+\[
+ \pabs{f(x)-f(y)}\le M_r\pabs{x-y}.
+\]
+For $f(x)\in D(b;s^-)$ choose $\pabs x<r<R$. All $y$ with
+$\pabs{x-y}<\min(r,s/(1+M_r))$ lie in the same preimage. Hence the
+preimage is a union of open discs and $f$ is continuous in $D(0;R^-)$.
+
+\paragraph{The closed unit disc.}
+Integral coefficients suffice for convergence on $\pabs x<1$ by comparison
+with $\pabs x^n$. Convergence on the entire closed unit disc is equivalent
+to $a_n\to0$, by testing at $1$ and then using $\pabs{a_n x^n}\le\pabs{a_n}$.
+These series form the subring $\Q_p\{x\}$. Sums and differences are clear.
+For the product, both coefficient sequences are bounded, say by $B\ge1$.
+Beyond some index $N$ both are smaller in norm than $\epsilon/B$.
+For $n>2N$ every $a_i b_{n-i}$ has a factor from that tail. The whole
+coefficient therefore has norm below $\epsilon$.
+
+\subsection{The discs for the exponential and logarithm}\label{sec:log}
+The identities of \S\ref{sec:formallog} hold coefficient by coefficient.
+To evaluate them we must first find the two radii.
+
+Let $s_p(n)$ be the sum of the base-$p$ digits of $n$. Each multiple of
+$p^j$ contributes one more factor of $p$ to $n!$. Writing $n=\sum_i d_ip^i$
+and summing the geometric sums gives Legendre's formula
+\begin{equation}\label{eq:legendre}
+ v_p(n!)=\sum_{j\ge1}\left\lfloor\frac{n}{p^j}\right\rfloor
+  =\sum_i d_i\frac{p^i-1}{p-1}=\frac{n-s_p(n)}{p-1}.
+\end{equation}
+As $s_p(n)=O(\log n)$, the exponential has radius $\rho=p^{-1/(p-1)}$.
+At size $\rho$ the terms with $n=p^j$ have norm $\rho$.
+Since $0\le v_p(n)\le\log_p n$, the logarithm in $x$ has radius one.
+Its terms fail to tend to zero when $\pabs x=1$.
+
+\paragraph{Where the identities can be evaluated.}
+Write $\ee$ and $\log_p$ for the convergent series. For $0<r<\rho$ and
+$n\ge2$, both $v_p(n)$ and $v_p(n!)$ are at most $(n-1)/(p-1)$.
+Consequently, for $\pabs x=r$,
+\[
+ \pabs{x^n/n!},\ \pabs{x^n/n}\le r(r/\rho)^{n-1}<r.
+\]
+The linear term dominates, giving $\pabs{\ee(x)-1}=\pabs{\log_p(1+x)}=r$.
+In either inverse composition, every expanded term of total degree $m$
+has norm at most $r(r/\rho)^{m-1}$ by applying the same estimate to the
+outer coefficient and the inner factors. Regrouping by degree is valid.
+For the exponential addition law the products of terms likewise tend
+to zero with total degree. For the logarithm product law, if
+$\max(\pabs x,\pabs y)=s<1$, the expanded terms of
+$(x+y+xy)^n/n$ have norm at most $ns^n\to0$.
+
+Thus $\log_p$ is a continuous homomorphism on $1+p\Z_p$.
+The exponential identifies the additive disc $D(0;\rho^-)$ with the
+multiplicative disc $D(1;\rho^-)$, with inverse $\log_p$.
+The addition law gives $\ee(nx)=\ee(x)^n$ for $n\in\Z$, and
+$\pabs{\ee(x)-\ee(y)}=\pabs{\ee(y)}\pabs{\ee(x-y)-1}=\pabs{x-y}$
+for $x,y\in D(0;\rho^-)$.
+
+\smallheading{The domains in $\Q_p$.}
+The condition $v_p(x)>1/(p-1)$ means $x\in p\Z_p$ when $p$ is odd
+and $x\in4\Z_2$ when $p=2$. In the logarithm product law the inputs
+themselves must lie in $1+p\Z_p$. Equivalently, it is their differences
+from one that belong to the open unit disc.
+
+\section{Why the denominators cancel}\label{sec:dwork}
+Dividing by $n$ in \eqref{eq:coeff} becomes more delicate each time
+$n$ acquires another factor of $p$. There is a way to treat all
+degrees together. Over $\F_p$, raising a series to the $p$th power
+replaces $x$ by $x^p$. Dwork's criterion tells us how much of this
+identity must hold before reduction to guarantee integrality.
+
+\begin{lemma}[Dieudonn\'e--Dwork]\label{lem:dwork}
+For $f\in1+x\Q_p[[x]]$,
+\[
+ f\in1+x\Z_p[[x]]
+ \quad\Longleftrightarrow\quad
+ \frac{f(x^p)}{f(x)^p}\in 1+px\Z_p[[x]] .
+\]
+\end{lemma}
+\begin{proof}
+Suppose first that $f$ is integral. Modulo $p$ the Frobenius map sends
+$\sum a_n x^n$ to $\sum a_n^p x^{pn}=\sum a_n x^{pn}$.
+To check this through degree $N$ it suffices to truncate the input at
+degree $N$, so the polynomial identity suffices. Both series have constant
+term one. Thus $f(x^p)-f(x)^p\in px\Z_p[[x]]$. Dividing by the unit
+$f(x)^p$ proves this direction.
+
+Conversely write $f(x^p)=f(x)^p g(x)$ with $g\in1+px\Z_p[[x]]$ and
+$f=\sum a_nx^n$. We know $a_0=1$. For $N\ge1$ assume integrality of
+all $a_n$ with $n<N$, and put $F=\sum_{n<N}a_nx^n$.
+The only contribution in degree $N$ using $a_N$ comes from choosing
+$a_Nx^N$ once and constant terms everywhere else. Therefore
+\[
+ [x^N](f^p g)=p a_N+[x^N](F^p g).
+\]
+We can now reduce the \emph{second} term modulo $p$. It is congruent to
+$[x^N]F(x^p)$ by the first part. This last coefficient is zero if
+$p\nmid N$, and $a_{N/p}$ if $p\mid N$. In both cases it equals
+$[x^N]f(x^p)$ exactly, since $N/p<N$. Subtracting gives
+$p a_N\in p\Z_p$, hence $a_N\in\Z_p$. This completes the induction.
+\end{proof}
+
+\paragraph{The cross terms.}
+The induction keeps the product $F^pg$ intact because a coefficient
+can involve several lower degrees. For $p=2$ take $f=1+x$ and
+$g=(1+x^2)/(1+x)^2=1-2x+4x^2+\cdots$.
+Then $[x^2](f^2g)=1$ while $[x^2](f^2+g)=5$.
+Reduction modulo $p$ removes the extra terms only after the known integral
+coefficients have been separated from $a_N$.
+
+We can now exploit the particular exponents in $L$. Substitution of
+$x^p$ shifts the entire sequence $x,x^p,x^{p^2},\ldots$ by one place.
+
+\begin{theorem}\label{thm:integral}
+The Artin--Hasse exponential belongs to $1+x\Z_p[[x]]$ for every prime $p$.
+\end{theorem}
+\begin{proof}
+The terms of degree $p$ and higher cancel in
+\[
+ L(x^p)-pL(x)=\sum_{j\ge1}\frac{x^{p^j}}{p^{j-1}}
+       -p\sum_{j\ge0}\frac{x^{p^j}}{p^j}=-px .
+\]
+The formal addition law therefore gives
+\begin{equation}\label{eq:ratio}
+ \frac{E(x^p)}{E(x)^p}=\exp(-px).
+\end{equation}
+For $n\ge1$, \eqref{eq:legendre} yields
+$v_p((-p)^n/n!)=n-v_p(n!)\ge n-(n-1)/(p-1)\ge1$.
+Thus the right side lies in $1+px\Z_p[[x]]$. Lemma~\ref{lem:dwork} applies.
+\end{proof}
+At $p=2$ the estimate is sharp for every $n=2^j$. It guarantees
+divisibility, even though the coefficients of $\exp(-2x)$ do not tend
+to zero in $\Q_2$. The criterion therefore works directly with formal series.
+
+\subsection{What the functional equation says about the series}\label{sec:reduction}
+The same identity gives information over two different fields.
+First work over $\Q_p(x)$. A series algebraic over this field would
+satisfy a nonzero polynomial relation with rational function coefficients.
+
+\begin{theorem}
+The series $E(x)$ is transcendental over $\Q_p(x)$.
+\end{theorem}
+\begin{proof}
+If $E(x)$ were algebraic, substituting $x^p$ for $x$ in a polynomial
+relation would make $E(x^p)$ algebraic. By \eqref{eq:ratio} this would
+make $\exp(-px)$ algebraic as well. We give the characteristic-zero
+argument behind this observation in \cite[\S1]{KM}.
+
+For distinct constants $\lambda_i\in\Q_p$, the series $\exp(\lambda_i x)$
+are linearly independent over $\Q_p(x)$. Otherwise clear denominators
+and take a relation $\sum_{i=1}^m P_i(x)\exp(\lambda_i x)=0$ with the
+fewest nonzero polynomial coefficients. One term cannot vanish alone.
+Apply $(\dd/\dd x-\lambda_m)^{1+\deg P_m}$. This kills the last term.
+On each other polynomial coefficient a single application acts by
+$P_i\mapsto P_i'+(\lambda_i-\lambda_m)P_i$, preserving its degree and
+nonvanishing. This contradicts minimality. A polynomial equation for
+$\exp(-px)$ would give just such a relation, with $\lambda_i=-pi$
+for distinct integers $i\ge0$.
+\end{proof}
+
+\subsection{Can the reduced coefficients be predicted?}
+Write $\Ep\in\F_p[[x]]$ for the reduction of $E$. Integrality makes
+this possible, but reducing the recurrence \eqref{eq:coeff} loses
+$u_n$ whenever $p\mid n$. We can still ask whether a different
+recurrence with constant coefficients might work.
+
+\smallheading{A finite test.}
+For a prefix of $N$ reduced coefficients, let $d_N$ be the least $d$
+for which the recurrence in \S\ref{sec:rec} holds for $d\le n<N$.
+Solving these linear systems over $\F_p$ gives the following orders.
+\begin{center}
+\begin{tabular*}{.64\linewidth}{@{}c@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+$p$ & $d_{32}$ & $d_{64}$ & $d_{128}$ & $d_{256}$\\
+\midrule
+2 & 17 & 31 & 63 & 127\\
+3 & 16 & 33 & 64 & 128\\
+5 & 16 & 32 & 64 & 128\\
+7 & 16 & 32 & 65 & 128\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For $p=2$ the shortest order rises from $17$ to $127$ as the number
+of coefficients grows from $32$ to $256$. These tests leave room for
+a longer recurrence, or one that begins later. The logarithmic
+derivative in \eqref{eq:coeff} rules out both possibilities.
+We use the observation of Conrad \cite[Theorem 2.10]{Conrad}
+and the criterion of \S\ref{sec:rec}.
+
+\begin{prop}\label{prop:nonrat}
+The series $\Ep$ is nonrational over $\F_p(x)$. Its coefficients satisfy
+no eventual constant-coefficient linear recurrence of finite order.
+\end{prop}
+\begin{proof}
+If $\Ep$ were rational, then $x\Ep'/\Ep$ would be rational. Its coefficients
+are one at the powers of $p$ and zero elsewhere. For any proposed order $d$,
+choose $p^j$ late enough that the recurrence applies and
+$p^j-p^{j-1}>d$. Its preceding $d$ coefficients are zero, so the next
+one would have to vanish. This contradicts \eqref{eq:coeff}.
+\end{proof}
+The distinction between nonrationality and transcendence matters here.
+The gap series $S=\sum x^{p^j}$ is itself algebraic in characteristic $p$,
+since $S^p-S+x=0$. The stronger conclusion for $\Ep$ is an external
+theorem. Kramer-Miller \cite[Theorem 1.1]{KM} proved that $\Ep$ is
+\emph{transcendental} over $\F_p(x)$ for every prime.
+
+Appendix~\ref{sec:rank} gives a quantitative bound for each finite
+prefix and examines the effect of errors. For convergence we need
+just one consequence of Proposition~\ref{prop:nonrat}. Infinitely
+many $u_n$ are units, since otherwise $\Ep$ would be a polynomial.
+
+\section{Where the series can be evaluated}\label{sec:radius}
+Integrality controls the size of every coefficient. The gaps in the
+logarithmic derivative ensure that infinitely many coefficients attain
+the upper bound. Together these facts settle the boundary as well as
+the radius.
+
+\begin{theorem}\label{thm:radius}
+In any complete valued extension of $\Q_p$ with the extended $p$-adic
+absolute value, $E(t)$ converges exactly for $\pabs t<1$.
+\end{theorem}
+\begin{proof}
+By integrality $\pabs{u_n}\le1$, so $\pabs{u_nt^n}\to0$ inside the
+open unit disc. Proposition~\ref{prop:nonrat} implies that $\Ep$ is not a
+polynomial. Hence infinitely many $u_n$ are units. Along these indices
+$\pabs{u_nt^n}=\pabs t^n$, which fails to tend to zero for $\pabs t\ge1$.
+The radius formula also gives $R=1$, since
+$\limsup\pabs{u_n}^{1/n}=1$.
+\end{proof}
+In particular, convergence at $1$ would require $u_n\to0$ and fails.
+The term test rules out every point on the boundary, regardless of any
+cancellation among partial sums.
+
+\subsection{Fractional valuations}
+Work in $\Cp$, the completion of an algebraic closure of $\Q_p$ with its
+extended absolute value. If $z^b=p^a$ with $b\ne0$ and $a,b\in\Z$, then
+$\pabs z=p^{-a/b}$. Thus $E(\sqrt p)$ converges and $E(1/\sqrt p)$ diverges.
+The image of the absolute value on $\Cp$ is $\{0\}\cup p^\Q$.
+Indeed, the roots just considered realize all positive sizes listed.
+For a nonzero algebraic $z$ over $\Q_p$, take a polynomial vanishing at
+$z$. Among its nonzero terms at least two attain the largest norm,
+since a unique largest term cannot cancel. Equating the valuations of
+$c_i z^i$ and $c_j z^j$ gives
+$v_p(z)=(v_p(c_j)-v_p(c_i))/(i-j)\in\Q$.
+Completion adds no further sizes, because a sequence approaching a nonzero
+limit eventually has the same absolute value as the limit.
+
+\subsection{An isometry and its inverse}\label{sec:iso}
+For $x,y$ in the open unit disc, put $r=\max(\pabs x,\pabs y)$.
+Since $u_0=u_1=1$, factoring $x^n-y^n$ for $n\ge2$ gives
+\[
+ \pabs{E(x)-E(y)-(x-y)}\le r\pabs{x-y}.
+\]
+Consequently $\pabs{E(x)-E(y)}=\pabs{x-y}$, as in
+\cite[Theorem 2.5]{Conrad}. In particular $E(x)$ is a unit.
+On $\Q_p$ this gives a bijection from $p\Z_p$ onto $1+p\Z_p$.
+To see surjectivity, start with $x_1=0$ for a target $w\in1+p\Z_p$.
+If $E(x_k)\equiv w\pmod{p^k}$, choose
+\begin{equation}\label{eq:lift}
+ x_{k+1}=x_k+t p^k,\qquad
+ t\equiv (w-E(x_k))/p^k\pmod p,\qquad 0\le t<p .
+\end{equation}
+The displayed estimate makes the change in $E$ equal to $tp^k$ modulo
+$p^{k+1}$. The lifts converge to a preimage by completeness and continuity.
+The isometry proves uniqueness. We will use this construction with $w=1+p$.
+
+\subsection{Why the two evaluations differ at 2}
+We can now justify the calculation that opened the paper. Integrality
+makes every term $u_n2^n$ with $n\ge3$ vanish modulo $8$. In contrast,
+the first three terms of $L(2)$ already add to $8$, and every later
+term is divisible by $8$. The isometry for $\exp_2$ in \S\ref{sec:log}
+therefore gives
+\[
+ E(2)\equiv7\pmod8,\qquad \exp_2(L(2))\equiv1\pmod8.
+\]
+Where does regrouping fail? In the expansion of $\exp(L(2))$ the
+choice of the linear term from every factor of $L$ contributes
+$2^j/j!$ at exponential degree $j$. For $j=2^a$ its valuation
+is exactly one by \eqref{eq:legendre}. Infinitely many individual
+terms stay this large.
+
+Multiplying the inner series by $2$ changes that valuation to $j+1$
+along the same subsequence. In fact it controls every term. For a
+general prime put $\ell=L(p)$ and $z=p\ell\in p^2\Z_p$. Then
+\begin{equation}\label{eq:scaled}
+                E(p)^p=\ee(z).
+\end{equation}
+To see this, start with $E(x)^p=\exp(pL(x))$ as a formal identity.
+At $x=p$ each term of $pL(p)$ has valuation $1+p^n-n\ge2$.
+Products of $j$ such terms divided by $j!$ have valuation at least
+$2j-v_p(j!)\to\infty$. For fixed $j$ the valuation tends to infinity
+as any index grows. The finiteness criterion of \S\ref{sec:conv}
+now permits regrouping by degree. This proves \eqref{eq:scaled},
+including the case $p=2$.
+
+\section{What can the digits tell us?}\label{sec:digits}
+We have shown that $E(p)$ exists. Before trying to prove that it is
+transcendental, it is worth asking a simpler question. Could its
+digits eventually repeat? By \S\ref{sec:periodic} this is equivalent
+to asking whether $E(p)$ is rational.
+
+The example at $2$ suggests computing three quantities side by side.
+The first is $E(p)$ itself. Squaring the output gives $E(p)^2$,
+while doubling the input gives $E(2p)$. For the ordinary exponential
+the last two operations agree wherever both sides converge.
+Here we can see them separate within the first few digits.
+
+\subsection{How much precision is certified?}
+For $t\in p\Z_p$ and $N\ge1$, integrality gives the exact congruence
+\begin{equation}\label{eq:trunc}
+ E(t)\equiv\sum_{n=0}^{N-1}u_nt^n\pmod{p^N}.
+\end{equation}
+We compute the $u_n$ from \eqref{eq:coeff} as reduced rational numbers.
+Dividing by $n$ directly in $\F_p$ would lose the equations with $p\mid n$.
+After cancellation, each denominator is a unit modulo $p^N$.
+Horner evaluation then gives a residue in $[0,p^N)$.
+Squaring this integer modulo $p^N$ preserves the stated precision.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.91\linewidth}{@{}c@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+$p$ & Value & $d_0\ldots d_7$ & $d_8\ldots d_{15}$ & $d_{16}\ldots d_{23}$\\
+\midrule
+2 & $E(p)$   & \texttt{11101101} & \texttt{11100000} & \texttt{00000110}\\
+  & $E(p)^2$ & \texttt{10001011} & \texttt{00100001} & \texttt{11011110}\\
+  & $E(2p)$  & \texttt{10101001} & \texttt{11110000} & \texttt{00110010}\\
+\midrule
+3 & $E(p)$   & \texttt{11200010} & \texttt{21002112} & \texttt{22222000}\\
+  & $E(p)^2$ & \texttt{12222122} & \texttt{22021200} & \texttt{10012222}\\
+  & $E(2p)$  & \texttt{12211111} & \texttt{00122121} & \texttt{01202012}\\
+\midrule
+5 & $E(p)$   & \texttt{11330303} & \texttt{14130442} & \texttt{40011330}\\
+  & $E(p)^2$ & \texttt{12232203} & \texttt{14423023} & \texttt{01212233}\\
+  & $E(2p)$  & \texttt{12232332} & \texttt{20301314} & \texttt{11140231}\\
+\midrule
+7 & $E(p)$   & \texttt{11420335} & \texttt{00300661} & \texttt{66263335}\\
+  & $E(p)^2$ & \texttt{12260450} & \texttt{33124024} & \texttt{44615123}\\
+  & $E(2p)$  & \texttt{12260454} & \texttt{62341331} & \texttt{66364661}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent Read each row from left to right in \emph{increasing} powers of $p$.
+Thus the first row starts $1+2+2^2+0\cdot2^3+2^4+\cdots$.
+The entries are the first 24 of 256 digits computed in each case.
+
+\subsection{A test for short periods}
+For each $1\le s\le64$ we compared $d_i$ and $d_{i+s}$ for all
+$64\le i<256-s$. In every row each $s$ failed at least one comparison.
+This excludes periods of length at most 64 beginning at or before digit
+64. Any finite prefix, however, extends to a rational number simply by
+appending zeros. To say more, we next bound the size of every rational
+number that could have produced the observed digits.
+
+\subsection{How large would a rational approximation have to be?}\label{sec:height}
+
+For a reduced fraction $c/d$ with $d>0$, write
+$\hgt(c/d)=\max(|c|,d)$ using ordinary size. Given $y\in\Z_p$ and its
+residue $r_k\bmod p^k$, define
+\[
+ \Lambda_k(y)=\{(a,b)\in\Z^2:a+b r_k\equiv0\pmod{p^k}\},\qquad
+ h_k(y)=\min_{0\ne w\in\Lambda_k(y)}\|w\|_\infty .
+\]
+If $y=c/d$, then $(-c,d)$ belongs to this lattice for every $k$. Hence
+$\hgt(y)\ge h_k(y)$. The minimum includes nonprimitive vectors, which
+is harmless for this lower bound.
+
+\begin{lemma}\label{lem:lattice}
+Start with the basis $(p^k,0),(-r_k,1)$ of $\Lambda_k(y)$. Let $u,v$
+be a basis obtained by Euclidean reduction, so
+$2|u\cdot v|\le\|u\|_2^2\le\|v\|_2^2$. Then $h_k(y)$ is the smallest
+infinity norm among $u,v,u+v,u-v$.
+\end{lemma}
+\begin{proof}
+Put the shorter vector first. While $2|u\cdot v|>\|u\|_2^2$, subtract
+from $v$ the nearest integer multiple of $u$ in Euclidean distance
+and reorder. Each step preserves the lattice and decreases the integer
+sum of squared lengths, so the process terminates.
+
+A minimizing vector $w=iu+jv$ satisfies
+$\|w\|_2\le\sqrt2\|w\|_\infty\le\sqrt2\|u\|_2$.
+The component of $v$ perpendicular to $u$ has length at least
+$\sqrt3\|u\|_2/2$, forcing $|j|\le1$. Projection onto $u$ now gives
+$|i|\le\sqrt2+1/2<2$. The four possibilities up to sign follow.
+\end{proof}
+
+\smallheading{A check by hand.}
+For $p=2$, $y=E(2)$ and $k=32$, we get $r_k=358614967$.
+The vectors $(-37601,-13785)$ and $(21900,-106196)$ satisfy the congruence,
+have determinant $2^{32}$ and meet the reduction inequalities. They form
+a basis because their determinant equals the original lattice index.
+The four norms give $h_{32}=37601$.
+
+\begin{center}
+\begin{tabular*}{.96\linewidth}{@{}c@{\extracolsep{\fill}}rrr@{}}
+\toprule
+$p$ & $E(p)$ & $E(p)^2$ & $E(2p)$\\
+\midrule
+2 & $4,9,19,38$ & $4,9,19,38$ & $4,9,19,38$\\
+3 & $7,15,30,60$ & $7,15,30,60$ & $7,15,30,61$\\
+5 & $10,22,44,89$ & $10,22,44,89$ & $10,22,44,89$\\
+7 & $13,26,53,107$ & $13,26,53,107$ & $13,26,53,108$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent Each tuple gives $\lfloor\log_{10} h_k\rfloor$ at $k=32,64,128,256$.
+For example, every nonzero relation for $E(7)^2$ modulo $7^{256}$ has
+height at least $10^{107}$. Every final entry is at least 38. These
+bounds concern only the specified precision. To pass from digits to
+irrationality we need the minima at arbitrarily high precisions.
+
+\begin{cor}\label{cor:irr}
+A number $y\in\Z_p$ is irrational exactly when $h_k(y)\to\infty$.
+\end{cor}
+\begin{proof}
+The lattices are nested, so the minima are nondecreasing. If bounded, a
+single nonzero integer pair recurs as a minimizer for infinitely many $k$,
+by finiteness of a bounded box. Hence $a+by$ is divisible by arbitrarily
+high powers of $p$, so it is zero. Then $b\ne0$ and $y=-a/b$. The converse
+follows from the vector $(-c,d)$ above.
+\end{proof}
+
+The example at $2$ illustrates the distinction. A rational number
+agreeing with $E(2)$ through $256$ digits must have height at least
+$10^{38}$. Increasing the precision gives another finite test. To
+rule out every rational number at once, we turn to the exact powers
+in the definition of $L$.
+
+\section{From a sequence of values to one value}\label{sec:values}
+The functional equation \eqref{eq:ratio} relates $E(p)$ to
+$E(p^p)$, then to $E(p^{p^2})$, and so on. We first ask how many
+members of such a sequence could be algebraic. This argument will
+show exactly what information is missing about the first member.
+
+\subsection{Comparing two values}
+
+A transcendental function may take algebraic values. Indeed $E(0)=1$.
+To obtain information about nonzero inputs, we use the following theorem
+of Mahler, in the form given in \cite[\S2.4, Theorem 4]{Mahler}.
+For an algebraic number $\beta$ over $\Q$ in $\Cp$ with
+$0<\pabs{\beta}<p^{-1/(p-1)}$, the number $\ee(\beta)$ is transcendental
+over $\Q$.
+
+\begin{theorem}\label{thm:orbit}
+For a positive integer $a$ divisible by $p$, put $y_j=E(a^{p^j})$ for
+$j\ge0$. At most one of the $y_j$ is algebraic over $\Q$. The same
+holds for $y_j^h$ for any fixed integer $h\ge1$, in particular for their squares.
+\end{theorem}
+\begin{proof}
+Each $t=a^{p^j}$ is in $p\Z_p$, and $v_p(-pt)\ge2>1/(p-1)$.
+Evaluate the product form of \eqref{eq:ratio} to get
+\[
+ y_{j+1}=y_j^p\,\ee(-pa^{p^j}).
+\]
+All three series converge there, and the Cauchy product can be regrouped
+by Lemma~\ref{lem:term} and the observation following it. Iterating from
+$i$ to $j>i$ gives
+\begin{equation}\label{eq:orbit}
+ \frac{y_j}{y_i^{p^{j-i}}}
+   =\ee\left(-\sum_{k=i}^{j-1}p^{j-k}a^{p^k}\right).
+\end{equation}
+Indeed raising the preceding exponential to the $p$th power multiplies
+its argument by $p$, and the next step adds $-pa^{p^{j-1}}$.
+The argument is a negative integer in $p^2\Z_p$. It is nonzero by ordinary
+positivity of every summand before negation. Mahler's theorem makes the
+quotient transcendental. Two algebraic values would give an algebraic
+quotient, since $y_i$ is a unit. If $y_j^h$ is algebraic, then $y_j$ is algebraic over the algebraic extension $\Q(y_j^h)$, hence over $\Q$.
+\end{proof}
+
+For $a=p$ and $i=0$, $j=1$, the identity reads
+\[
+ E(p^p)=E(p)^p\,\ee(-p^2).
+\]
+In particular at least one of $E(p)$ and $E(p^p)$ is transcendental.
+At $p=2$ the relation compares $E(2)^2$ and $E(4)$, the second and
+third rows of our digit table. It still allows $E(2)$ itself to be
+algebraic.
+
+\smallheading{Why positivity was used.}
+If $p$ is odd, $L(-x)=-L(x)$, so $E(-x)=1/E(x)$ and the theorem
+extends to negative multiples of $p$. For $p=2$ one has
+$L(x)+L(-x)=L(x^2)$, hence $E(x)E(-x)=E(x^2)$.
+Cancellation in \eqref{eq:orbit} can now be exact. Starting at $a=-2$
+and taking $i=0$, $j=2$, the exponent is $-4(-2)-2(-2)^2=0$, giving
+$E(16)=E(-2)^4$. The preceding argument for two distinct indices
+would give no contradiction for this pair.
+
+\subsection{The gaps in the logarithm}\label{sec:gaps}
+Equation~\eqref{eq:scaled} gives another way to study the first
+member. We can write down integers extraordinarily close to the
+argument $z=pL(p)$ of the ordinary exponential. Set
+\[
+ e_j=p^j-j,\qquad s_m=\sum_{j=0}^m p^{e_j},\qquad A_m=p s_m .
+\]
+The ordinary size of $s_m$ is controlled by its last term. Its
+$p$-adic distance from $\ell=L(p)$ is controlled by the first term
+left out.
+
+The differences $e_{j+1}-e_j=(p-1)p^j-1$ are nonnegative, and positive
+for $j\ge1$. Thus
+\[
+ s_m\le 2p^{e_m},\qquad \pabs{\ell-s_m}\le p^{-e_{m+1}}.
+\]
+The first bound holds for $m=0,1$ and follows by induction thereafter,
+since $2p^{e_m}\le p^{e_{m+1}}$ for $m\ge1$. The second follows from
+the ultrametric inequality.
+
+It follows that
+\begin{equation}\label{eq:smalllog}
+ A_m^p\pabs{z-A_m}\le (2p)^p p^{-(p-1)m}\longrightarrow0,
+\end{equation}
+because $e_{m+1}-p e_m=(p-1)m-1$. At $p=2$ the first few
+approximants are $4,8,16,80,8272$. The exponents $e_j$ include the
+subtraction of $j$ from $p^j$. That small correction is exactly
+what makes the right side tend to zero.
+
+\subsection{The estimate that decides the question}
+The integers $A_m$ are strictly increasing. Since $p\ge2$, they
+also satisfy $A_m^2\pabs{z-A_m}\to0$. The next theorem shows that
+this cannot happen to a logarithm of an algebraic number in the
+disc under consideration.
+
+\begin{theorem}[Integer approximation to a logarithm]\label{thm:algest}
+Let $\xi\in p^2\Z_p$ and suppose that $\ee(\xi)$ is algebraic over
+$\Q$. Then every sufficiently large positive integer $A$ satisfies
+\[
+                         A^2\pabs{\xi-A}\ge 1.
+\]
+\end{theorem}
+
+\begin{proof}[Deduction of Theorem~\ref{cor:trans}]
+Since $E(p)$ is a unit, algebraicity of a negative power implies
+algebraicity of the corresponding positive power. If $E(p)^k$ is
+algebraic for $k>0$, then $E(p)$ is a root of $X^k-E(p)^k$ over a
+finite extension of $\Q$, hence is algebraic over $\Q$.
+By \eqref{eq:scaled} the same holds for $\ee(z)=E(p)^p$.
+Theorem~\ref{thm:algest} now gives $A_m^2\pabs{z-A_m}\ge1$ for all
+large $m$, contradicting \eqref{eq:smalllog}.
+\end{proof}
+
+The strength of the bound matters most at $p=2$. A bound with
+$A^{2+\varepsilon}$ in place of $A^2$ would suffice at an odd prime
+if $0<\varepsilon<p-2$. At $2$ the estimate
+$\pabs{z-A_m}=o(A_m^{-2})$ gives no such fixed extra power.
+We therefore keep the fact that our approximants are integers
+throughout the proof. Section~\ref{sec:interpolation} develops
+the determinant argument for a rational exponential.
+Section~\ref{sec:algebraic} explains how to make one determinant
+work for every conjugate of an algebraic exponential.
+
+\section{A determinant for rational logarithms}\label{sec:interpolation}
+A nonzero integer $N$ satisfies $|N|\pabs N\ge1$. Indeed every
+factor of $p$ that makes it small at $p$ makes it at least as large
+in ordinary absolute value. We will produce a nonzero integer
+determinant for which an exceptionally close sequence of integer
+approximations would reverse this inequality.
+
+\subsection{The rational case}\label{sec:individual}
+
+\begin{lemma}[Integer approximation]\label{lem:integer}
+Let $a\in\Q$ be positive, $a\ne1$, and $\pabs{a-1}<1$. For all
+sufficiently large positive integers $A$,
+\begin{equation}\label{eq:integer}
+                 A^2\pabs{\log_p a-A}\ge1 .
+\end{equation}
+\end{lemma}
+
+Here is why this special case is a useful test. A rational power
+of $E(p)$ would turn a suitable multiple of $z$ into the logarithm
+of a positive rational number.
+
+\begin{prop}[The estimate for rational powers]\label{prop:powerlog}
+If $w\in p^2\Z_p$ and $\ee(w)^k\in\Q$ for some integer $k\ge1$, then
+for all sufficiently large positive integers $A$,
+\begin{equation}\label{eq:powerlog}
+             A^p\pabs{w-A}\ge (2k)^{-2}.
+\end{equation}
+\end{prop}
+\begin{proof}
+For $w=0$ use $A\pabs A\ge1$. Otherwise put $t=2k$ and
+$a=(\ee(w)^k)^2=\ee(tw)$. This is a positive rational principal unit,
+and $\log_p a=tw\ne0$, so $a\ne1$. Lemma~\ref{lem:integer} at $tA$ gives
+\[
+  1\le (tA)^2\pabs{tw-tA}
+     = t^2\pabs{t}\, A^2\pabs{w-A}\le t^2 A^p\pabs{w-A}.
+\]
+\end{proof}
+
+\begin{theorem}[Rational powers]\label{thm:individual}
+For every prime $p$ and every integer $k$,
+\[
+                   E(p)^k\in\Q \quad\Longleftrightarrow\quad k=0 .
+\]
+\end{theorem}
+\begin{proof}
+By \eqref{eq:scaled}, if $k>0$ and $E(p)^k=q\in\Q$, then
+$\ee(z)^k=q^p$.
+Proposition~\ref{prop:powerlog} contradicts \eqref{eq:smalllog} along
+the strictly increasing integers $A_m$. Negative $k$ reduce to positive
+ones by inversion, since $E(p)$ is a unit. The zeroth power equals one.
+\end{proof}
+
+The point of this intermediate result is the distinction between
+a rational exponential and an algebraic one. An algebraic number
+can have every nonzero power irrational. The determinant we build
+next has a feature that survives this generalization. Its rows admit
+two different expansions, one suited to each absolute value.
+
+\subsection{How a rank bound controls the determinant}
+We prove Lemma~\ref{lem:integer} using moving-centre interpolation
+\cite[Corollary 4]{LJZ}, the determinant method of
+\cite[\S\S3--4]{Krisman} and the estimate at infinity in
+\cite[\S12]{Adelic}. In each expansion we will separate a few
+terms of low total rank from a remainder whose entries are small.
+In real estimates $\log$ denotes the natural logarithm.
+
+Let $Z$ be an $M\times M$ integer matrix with $M>0$, and let $H>0$.
+At either place consider a decomposition $Z=L+T$ with
+\[
+ \operatorname{rank}L\le M/74,\qquad
+ |L_{ij}|_v\le e^{aH},\qquad |T_{ij}|_v\le e^{bH},\qquad b\le a .
+\]
+Expand the determinant by rows. A term with more than $M/74$ rows of
+$L$ vanishes. Applying the permutation formula to the others gives
+\[
+ |\det Z|_v\le 2^M M!\exp\bigl((b+(a-b)/74)MH\bigr).
+\]
+Suppose $2^M M!\le e^{MH/200}$. If the two decompositions have
+\[
+ (a_\infty,b_\infty)=(201/200,53/200),\qquad
+ (a_p,b_p)=(0,-3/10),
+\]
+then $Z$ is singular. Indeed the logarithm of the product of the two
+upper bounds, divided by $MH$, is at most
+$2/200+55/200-3/10+3/740<0$.
+Every nonzero integer $n$ satisfies $|n|\pabs n\ge1$.
+
+\subsection{Choosing the weights}
+The integers in a hypothetical sequence of good approximants may
+grow very quickly. We give the $i$th coordinate a weight comparable
+to the logarithm of its approximant. A common bound on weighted
+degree will then control the ordinary size of every monomial.
+Suppose there are arbitrarily large positive integers $A$ with
+$\pabs{\log_p a-A}<A^{-2}$, for $a$ as in Lemma~\ref{lem:integer}.
+Write $R=a^p=r_1/r_2$ in lowest terms with $r_1,r_2>0$.
+The binomial theorem gives $R\in1+p^2\Z_p$. By \S\ref{sec:log},
+$\xi=\log_p R=p\log_p a\in p^2\Z_p$ and $\ee(\xi)=R$.
+For $u=pA$ and $w=\lceil\log u\rceil$ we have
+\[
+ \pabs{u-\xi}<p u^{-2}\le e^{-\nu w},\qquad \nu=9/5 ,
+\]
+once $u$ is large. The slack absorbs the fixed factor $p$ and rounding.
+
+Fix the following rational constants and weights, with $m$ a positive
+integer to be taken sufficiently large,
+\[
+ \theta=\frac9{16},\quad D=\frac{37}{50},\quad
+ \kappa=\frac{149}{200},\quad F=1000,\quad
+ K=\lfloor(4/3)^m\rfloor,\quad w_0=\kappa^{-m},\quad
+ v_0=2K\theta^m w_0 .
+\]
+Since $4\kappa/3<1<4\theta/(3\kappa)$, we have
+$K/w_0\to0$ and $m/v_0\to0$. After fixing $m$, choose $m$ of the
+integers $u_i$ above successively, with $w_i=\lceil\log u_i\rceil$
+above the successive thresholds of \cite[Corollary 4]{LJZ}. These
+thresholds depend only on the initial parameters and earlier weights.
+We may also make $w_*=\min_i w_i$ arbitrarily large. Finally let $H$
+tend to infinity through the multiples allowed by that corollary.
+All limits below are used in this order.
+
+\subsection{Constructing a nonzero minor}\label{sec:minor}
+We use the approximants $u_i$ as coordinates of interpolation points.
+In this section $u_i$ denotes an integer approximant. The coefficients
+of $E$ will play no role in the matrix. The variable $t$ records the
+multiplicative coordinate, and $U_1,\ldots,U_m$ record the additive
+coordinates.
+
+Write $w\cdot\lambda=\sum_i w_i\lambda_i$,
+$|\lambda|=\sum_i\lambda_i$ and
+$\binom\alpha\lambda=\prod_i\binom{\alpha_i}{\lambda_i}$ for
+nonnegative multi-indices. Put
+\[
+ T_i=\lceil Fw_i/v_0\rceil,\qquad
+ G_i(t)=\sum_{1\le n<T_i}(-1)^{n-1}t^n/n .
+\]
+Index the rows by $\rho=(j,s,\beta)$ and the columns by
+$\sigma=(h,\alpha)$, all coordinates nonnegative integers, where
+\[
+ 0\le j<K,\qquad v_0s+w\cdot\beta/\theta<H,\qquad
+ w_0h+w\cdot\alpha\le H .
+\]
+Let $M$ be the number of rows. Consider the rational matrix
+\[
+ J_{\rho\sigma}=[t^s U^\beta]\,
+ R^{jh}(1+t)^h\prod_{i=1}^m(ju_i+G_i(t)+U_i)^{\alpha_i}.
+\]
+With $\log(1+t)$ in place of each $G_i$, this is the matrix of the
+surjection in \cite[Corollary 4]{LJZ} on the monomials $Y^h X^\alpha$.
+Indeed $K(w_0/v_0)\theta^m=1/2<1$, $\theta<1$, and the multiplicative
+centres $R^j$ are nonzero and pairwise distinct since $R>0$, $R\ne1$.
+The additive centres $ju_i$ are unrestricted. Replacing $U_i$ by
+$U_i+G_i(t)-\log(1+t)$ preserves the quotient by monomials of weight
+at least $H$, since $v_0T_i\ge Fw_i>w_i/\theta$. The opposite translation
+is the inverse. Thus $J$ has full row rank for all sufficiently large
+admissible $H$.
+
+Select $M$ columns with nonzero determinant and on these columns set
+\[
+ D_H=\prod_i\operatorname{lcm}(1,\ldots,T_i-1)^{\lfloor H/w_i\rfloor},
+ \qquad Z_{\rho\sigma}=D_H\,r_2^{(K-1)h}J_{\rho\sigma}.
+\]
+An empty least common multiple is one. This clears denominators since
+$\alpha_i\le H/w_i$ and $j<K$. Also $\log D_H\le4FmH/v_0$.
+Indeed $\log\operatorname{lcm}(1,\ldots,n)\le4n$ follows by induction.
+For $n\ge2$, each new prime power above $\lceil n/2\rceil$ contributes
+one prime factor to $\binom{n}{\lfloor n/2\rfloor}$ by the factorial
+valuation formula, and this binomial coefficient is at most $2^n$.
+
+\subsection{Counting the terms of low rank}\label{sec:count}
+For $c>0$ put $N_c=\#\{\lambda:w\cdot\lambda\le cH\}$.
+Riemann sums over the corresponding simplices give, for fixed weights,
+\[
+ N_c\sim\frac{(cH)^m}{m!\prod_i w_i},\qquad
+ M\sim\frac{K\theta^m H^{m+1}}{(m+1)!\,v_0\prod_i w_i}.
+\]
+In particular $\log(2^M M!)=O(M\log H)=o(MH)$. Each expansion below
+is a sum of column vectors times row vectors. We reserve a set of
+terms for $L$ at each place. Their counts satisfy
+\[
+ \frac{K(1+\lfloor H/w_0\rfloor)N_D}{M}\longrightarrow
+ 2(m+1)KD^m,\qquad
+ \frac{(1+\lfloor4H\rfloor)N_D}{M}\longrightarrow
+ 8(m+1)(D/\kappa)^m .
+\]
+Both limits can be made strictly less than $1/74$ when choosing $m$,
+since $4D/3<1$ and $D<\kappa$. Thus both counts are at most $M/74$
+for large $H$. Only entrywise size bounds remain.
+
+\subsection{The ordinary absolute value}\label{sec:real}
+Index the terms by $(j',l,\lambda)$ with $0\le j'<K$, $0\le l\le H/w_0$
+and $w\cdot\lambda\le H$. The two factors of a term are
+\begin{align*}
+ C_\rho&=D_H\binom\lambda\beta [t^{s-l}]
+                  \prod_i G_i(t)^{\lambda_i-\beta_i},\\
+ V_\sigma&=(r_1^{j'}r_2^{K-1-j'})^h
+      \binom hl\binom\alpha\lambda\prod_i(j'u_i)^{\alpha_i-\lambda_i}.
+\end{align*}
+Set $C_\rho=0$ unless $j'=j$, $l\le s$ and $\lambda\ge\beta$.
+Set $V_\sigma=0$ unless $l\le h$ and $\lambda\le\alpha$.
+The binomial theorem gives $Z_{\rho\sigma}=\sum C_\rho V_\sigma$.
+On $|t|=1/2$ we have $|G_i(t)|\le\log 2<1$, so Cauchy's estimate
+bounds the coefficient by $2^{s-l}$. Using $u_i\le e^{w_i}$ and
+$|\alpha|,|\lambda|\le H/w_*$ gives
+\[
+ |C_\rho V_\sigma|\le\exp(H-w\cdot\lambda+EH),\qquad
+ E=\frac{4Fm+\log2}{v_0}+
+ \frac{K\log\max(r_1,r_2)+\log2}{w_0}+
+ \frac{\log(4K)}{w_*}.
+\]
+Choose $m$, then $w_*$, so that $E<1/400$. The total number of terms
+grows polynomially in $H$, hence is at most $e^{H/400}$ eventually.
+Take $L$ to be the sum with $w\cdot\lambda\le DH$. The other terms
+save $DH$ in the exponent. This gives the required bounds
+$1+1/200=201/200$ and $1-D+1/200=53/200$.
+
+\subsection{The absolute value at the prime}\label{sec:prime}
+Use the Gauss norm $\|\sum c_n t^n\|_s=\sup_n\pabs{c_n}s^n$ at
+$s_0=p^{-2}$ and put $r_0=p^{-3/2}$. Both radii are strictly below
+$p^{-1/(p-1)}$, even when $p=2$. Write
+\[
+ x_j=j\xi+\log(1+t),\qquad
+ e_{ji}=j(u_i-\xi)+G_i(t)-\log(1+t).
+\]
+Then $x_j+e_{ji}=ju_i+G_i(t)$ and $\ee(x_j)=R^j(1+t)$.
+The latter identity holds in the convergent series algebra at $s_0$,
+since $\|x_j\|_{s_0}\le s_0$ by $n p^{-2n}\le p^{-2}$ for $n\ge1$.
+Now index the terms by $(\lambda,d)$ with $w\cdot\lambda\le H$ and
+$d\ge0$. Expand the following two factors, with $y$ a new variable,
+\begin{align*}
+ C_\rho&=D_H\binom\lambda\beta[t^s]\,
+      x_j^d\prod_i e_{ji}^{\lambda_i-\beta_i},\\
+ V_\sigma&=r_2^{(K-1)h}\binom\alpha\lambda
+       [y^d]\,\ee(hy)y^{|\alpha-\lambda|}.
+\end{align*}
+Again the factors vanish unless $\beta\le\lambda$ and
+$\lambda\le\alpha$, respectively. Substituting $y=x_j$ and expanding
+$(x_j+e_{ji}+U_i)^{\alpha_i}$ gives $Z_{\rho\sigma}=\sum C_\rho V_\sigma$.
+
+At radius $r_0$ the Gauss norm of $\ee(hy)$ is one by the factorial
+bound. Since $r_0<1$ and the remaining scalar factors are integers,
+$\pabs{V_\sigma}\le r_0^{-d}$.
+In the first factor expand each $e_{ji}$ into its constant and its
+tail of order at least $T_i$. Each tail has norm at most one.
+If $\gamma_i$ tails are used at index $i$, a contribution to $[t^s]$
+requires $\sum_i\gamma_i T_i\le s$, hence $w\cdot\gamma\le H/F$.
+The remaining constants each have norm at most $e^{-\nu w_i}$.
+Extracting the coefficient costs at most $s_0^{-s}$. Thus
+\[
+ \pabs{C_\rho V_\sigma}\le
+ (s_0/r_0)^d\exp\left(-\nu w\cdot(\lambda-\beta)
+          +H\left(\frac{\nu}{F}+\frac{2\log p}{v_0}\right)\right).
+\]
+This geometric bound also justifies the substitution and summation.
+Choose $m$ large enough that the parenthesis is less than $1/200$.
+Reserve for $L$ the terms with $d\le4H$ and $w\cdot\lambda\le DH$.
+If $d>4H$, the first factor is at most $e^{-2H\log2}$. If
+$w\cdot\lambda>DH$, then $w\cdot\beta<\theta H$ and
+$\nu(D-\theta)=0.3195$. In either case the term has norm at most
+$e^{-3H/10}$. The ultrametric inequality gives the same bound for $T$,
+and $L=Z-T$ has entries of norm at most one by integrality.
+
+We have obtained both decompositions of a nonsingular integer matrix.
+The determinant bound gives a contradiction, proving
+Lemma~\ref{lem:integer} from the interpolation theorem.
+
+\paragraph{What the denominator contributes.}
+A shorter derivation of Lemma~\ref{lem:integer} clarifies the gain
+from working with integers. It uses the inequality in the unrefereed
+preprint \cite[Theorem 3, equation (12)]{Adelic}.
+
+Take $S=\{p\}$ and $D=\varnothing$. Its hypotheses hold because $a$
+is a $p$-adic unit and $|a|\ne1$. For a reduced fraction $u/b>0$
+write $B=\max(u,b)$ and put
+\[
+ e_\infty=\min(1,|\log a-u/b|),\qquad
+ e_p=\min(1,\pabs{\log_p a-u/b}).
+\]
+For every $\varepsilon>0$ the cited inequality gives
+$B^{-2-\varepsilon}<(b/B)e_\infty e_p$ for all sufficiently large $B$.
+Set $u=A$, $b=1$ and $\varepsilon=1$. Since $e_\infty\le1$,
+\[
+ A^{-3}<A^{-1}e_\infty e_p\le A^{-1}\pabs{\log_p a-A}.
+\]
+
+The factor $b/B$ supplies a full power of $A$. The explicit
+determinant proof above shows how the ordinary absolute value
+contributes the necessary saving in the case $p=2$.
+
+\section{One determinant for all conjugates}\label{sec:algebraic}
+We turn to Theorem~\ref{thm:algest}. Write $\alpha=\ee(\xi)$.
+When $\alpha$ is algebraic, clearing denominators produces a determinant
+$J$ in a number field $F_1$. Its norm $N$ is an ordinary integer.
+To use $|N|\pabs N\ge1$, we need estimates for the product of the
+images of $J$ under the embeddings of $F_1$.
+
+There is an obstacle. The argument at the prime used the equality
+between a chosen exponential and a multiplicative coordinate.
+An embedding can send that coordinate to another conjugate.
+A saving at just one embedding may be outweighed by the ordinary
+sizes of all the others. We need a single matrix that admits a useful
+expansion at \emph{each} embedding.
+
+\subsection{How a change of labels can reduce the rank}
+Think of a row as carrying an exponent vector $a$ and an integer
+label $f(a)$. At a given embedding a vector $g$ will represent the
+exponential. After we extract its $f(a)$th power, the remaining
+factor depends only on
+\[
+                          a-f(a)g.
+\]
+For example, the two rows $(a,0)$ and $(a+g,1)$ give exactly the
+same vector. Our aim is to arrange many such coincidences for
+each of finitely many directions $g$. The pairs may change with
+the direction. That freedom is essential to the construction.
+
+\begin{lemma}\label{lem:digits}
+Let $G$ be a finite nonempty subset of $\Z^r\setminus\{0\}$. There
+are a finite digit set $D\subset\Z^r$, a function $b:D\to\{0,1\}$
+and $\delta>1/2$ with the following property. For each $g\in G$,
+more than $\delta |D|$ digits belong to disjoint pairs
+$(x,x+g)$ with $b(x)=0$, $b(x+g)=1$. The pairs may depend on $g$.
+\end{lemma}
+\begin{proof}
+Choose a positive integer $q$ greater than the largest absolute
+coordinate of any $g$. The residue map $C:\Z^r\to I=(\Z/q\Z)^r$
+separates $x$ from $x+g$ for every $g\in G$. Write $s=|I|$.
+Let $Q=\{0,\ldots,L-1\}^r$. For each nonzero binary function
+$B_0:I\to\{0,1\}$ use a separate translate of $Q$, with all
+translates disjoint. On its copy of $x\in Q$ put $b=B_0(C(x))$,
+using the original coordinate $x$. Take $D$ to be their union.
+
+For fixed $x,x+g\in Q$ the residues are distinct. Exactly $2^{s-2}$
+of the $2^s-1$ copies give bits $0,1$ in that order, since the
+zero function would not have contributed. For fixed $g$ all such
+pairs are disjoint. Each start has only one possible successor,
+each end only one predecessor, and no digit plays both roles. Thus
+the proportion covered is at least
+\[
+             \frac{2^{s-1}}{2^s-1}\frac{|Q\cap(Q-g)|}{|Q|}.
+\]
+This tends to $2^{s-1}/(2^s-1)>1/2$ as $L$ grows, simultaneously for
+the finitely many $g$. Fix $L$ large enough and then choose $\delta$.
+\end{proof}
+
+\begin{lemma}\label{lem:packing}
+Write $d=|D|$. There is an integer $B>1$ such that, for all
+sufficiently large $n$, there is a set $S\subset\Z^r$ and a function
+$f:S\to\Z_{\ge0}$ satisfying
+\begin{align*}
+ d^n/2\le K:=|S|\le d^n,\qquad &|f(S)|\le 2^n,\qquad
+ \max_{a\in S}(\|a\|_\infty+f(a))=O(B^n),\\
+ &|\{a-f(a)g:a\in S\}|\le d^n2^{-\delta n}\qquad(g\in G).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Take $B$ greater than every coordinate diameter of $D$ and greater
+than one. Encode a word $x\in D^n$ by
+\[
+       a(x)=\sum_{i=0}^{n-1}B^ix_i,\qquad
+       f(a(x))=\sum_{i=0}^{n-1}B^ib(x_i).
+\]
+Reduction modulo $B$ and induction recover the word from $a(x)$.
+For each $g$, the number of paired positions in a uniform word has
+mean $n\mu_g$ with $\mu_g>\delta$ and variance at most $n/4$.
+By Chebyshev's inequality, the fraction with fewer than $\delta n$
+paired positions for some $g$ is at most
+$\sum_{g\in G}1/(4n(\mu_g-\delta)^2)$. Keep the words passing every
+test, and let $S$ consist of their encodings.
+
+For a fixed $g$, independently exchanging partners at any paired
+positions leaves $a-f(a)g$ unchanged. Thus every image value attained
+on $S$ has at least $2^{\delta n}$ preimages in the \emph{full} word
+space. These fibres are disjoint and the full space has $d^n$ elements.
+No invariance of the retained set under these exchanges is needed.
+\end{proof}
+
+\subsection{Realizing the directions in a number field}\label{sec:centres}
+
+\begin{proof}[Proof of Theorem~\ref{thm:algest}]
+For $\xi=0$, use $A\pabs A\ge1$. Suppose $\xi\ne0$ and that
+arbitrarily large $A$ violate the estimate. Set $\alpha=\ee(\xi)$
+and let $F_1\subset\overline{\Q}_p$ be the normal closure of
+$\Q(\alpha)$ over $\Q$. The element $\alpha$ has infinite order,
+as $\log_p\alpha=\xi\ne0$. The subgroup of $F_1^\times$ generated
+by its conjugates is finitely generated. Raise that group to a fixed
+positive power $e$ killing its torsion. The resulting free abelian
+group has a basis $z_1,\ldots,z_r$. Put $z^a=\prod_j z_j^{a_j}$.
+For every embedding $\tau:F_1\hookrightarrow\overline{\Q}_p$ there is
+a nonzero vector $g_\tau\in\Z^r$ such that
+\[
+                    \tau(z^{g_\tau})=\alpha^e .
+\]
+Indeed normality makes $\tau$ an automorphism onto $F_1$, and
+$\tau^{-1}(\alpha)^e$ belongs to the group. Apply Lemmas~\ref{lem:digits} and \ref{lem:packing} with
+$G=\{g_\tau\}$. This includes multiplicative relations between
+conjugates, even when their product is one.
+
+Put $\Xi=e\xi$, $R=\alpha^e=\ee(\Xi)$, and choose $1/\delta<\nu<2$.
+The integers $u=eA$ obtained from the violations satisfy
+\[
+        \pabs{u-\Xi}<e^2u^{-2}\le\exp(-\nu\lceil\log u\rceil)
+\]
+for all sufficiently large such $u$. Here $e$ denotes the integer
+power chosen above. For $a\in S$ set $y_a=z^a$. These centres are
+nonzero and distinct. There is a positive integer $c_n$ for which
+all $c_n y_a$ are algebraic integers and
+\[
+      \max_{\rho:F_1\hookrightarrow\mathbb C,\ a\in S}
+           \log\max(1,|\rho(c_n y_a)|)=O(B^n).
+\]
+In fact choose an integer $c\ge1$ clearing every $z_i$ and $z_i^{-1}$
+and take $c_n=c^{\max_{a\in S}\sum_i|a_i|}$. For a fixed $\tau$ write
+\[
+    \tau(c_n y_a)=b_{\tau,a}R^{f(a)},\qquad
+    b_{\tau,a}=\tau(c_n z^{a-f(a)g_\tau}).
+\]
+Then $|b_{\tau,a}|_p\le1$ since $R$ is a unit. At most
+$d^n2^{-\delta n}$ distinct factors $b_{\tau,a}$ occur for this $\tau$.
+
+\paragraph{Balancing the two counts.}
+We now need to make two counts small at once. At infinity there
+are at most $2^n$ choices for $f(a)$. At the prime there are at most
+$d^n2^{-\delta n}$ choices for the remaining factor at each embedding.
+The strict inequality $\delta>1/2$ lets us choose $\nu<2$ with
+$\nu\delta>1$. This is where the proportion of paired digits enters
+the proof.
+
+Fix an integer $W>\max(B,2^\delta)$ and set $P=dW$. Choose a positive integer $l$
+and rational numbers $\theta,D_\infty,D_p$ satisfying
+\begin{gather*}
+   P^{-1/l}<\theta<D_p<(2^\delta/P)^{1/l},\qquad
+   0<D_\infty<2^{-1/l},\\
+                 \Delta:=\nu(D_p-\theta)-(1-D_\infty)>0 .
+\end{gather*}
+To see existence, first take the limiting endpoints for all three
+parameters. Multiplying the resulting gap by $l$ gives a quantity
+tending to $(\nu\delta-1)\log 2>0$ as $l\to\infty$. Fix a large $l$
+and perturb into the strict inequalities. In particular both cutoffs
+are less than one. Take a fixed $F>2/\theta$ large enough that
+$\nu/F<\Delta/8$. Set
+\[
+        m=l\cdot n,\qquad w_0=W^n,\qquad v_0=2K\theta^m w_0 .
+\]
+Since
+$v_0\ge(P\theta^l)^n$, we have $m/v_0\to0$ and $B^n/w_0\to0$.
+
+Fix a sufficiently large $n$, then take $m$ successive approximants
+$u_i$ as in \S\ref{sec:interpolation}. The weights
+$w_i=\lceil\log u_i\rceil$ meet the successive thresholds of
+\cite[Corollary 4]{LJZ}, and $w_*=\min_i w_i$ can be as large as
+needed for this $n$. Use the same $T_i,G_i,D_H$ and the same indices
+as in \S\ref{sec:minor}, replacing $j$ by $a\in S$. Use $\gamma$ for the column
+multi-index. Our matrix is
+\[
+ Z_{(a,s,\beta),(h,\gamma)}
+   =D_H(c_n y_a)^h[t^s U^\beta]\,
+         (1+t)^h\prod_i(f(a)u_i+G_i(t)+U_i)^{\gamma_i}.
+\]
+It has algebraic integer entries. Under one complex embedding,
+interpolation applies since $K(w_0/v_0)\theta^m=1/2$, the $y_a$
+remain distinct and nonzero, and the additive centres are arbitrary.
+Translation by the logarithmic tails is invertible as before.
+Column scaling is nonzero. Select $M$ columns with nonzero
+determinant $J\in F_1$ for each sufficiently large admissible $H$.
+The same minor works at all embeddings by injectivity.
+
+\paragraph{Ordinary absolute values.}
+Use the expansion at infinity in \S\ref{sec:real}.
+Replace its first label $j'$ by $b\in f(S)$, impose $b=f(a)$
+in the row factor, and use the column exponent $h$ as a label.
+Keep $(1+t)^h$ inside the coefficient extraction to avoid a second
+index of length proportional to $H$. For fixed $(b,h',\lambda)$ use the factors
+\begin{align*}
+ C_{a,s,\beta}
+   &=\mathbf{1}_{b=f(a)}D_H(c_n y_a)^{h'}
+      \binom{\lambda}{\beta}[t^s](1+t)^{h'}
+                         \prod_i G_i(t)^{\lambda_i-\beta_i},\\
+ V_{h,\gamma}
+   &=\mathbf{1}_{h=h'}\binom{\gamma}{\lambda}
+                            \prod_i(bu_i)^{\gamma_i-\lambda_i}.
+\end{align*}
+A factor with a negative exponent is set to zero, as in the earlier
+expansions. The binomial theorem proves the identity. At every complex
+embedding the absolute value of a term is at most
+$\exp(H-w\cdot\lambda+E_\infty H)$, where one may take
+\[
+ E_\infty=\frac{4Fm+\log 2}{v_0}
+        +\frac{O(B^n)+\log 2}{w_0}
+        +\frac{\log(4\max(1,\max_{a\in S}f(a)))}{w_*}.
+\]
+Indeed $|1+t|\le2$ on the circle used earlier. The two binomial
+factors cost at most $4^{H/w_*}$. The constants in $O(B^n)$ are
+independent of the embedding and $n$. The rank divided by $M$ for
+the terms with
+$w\cdot\lambda\le D_\infty H$ is at most
+\[
+ \frac{2^n(1+\lfloor H/w_0\rfloor)N_{D_\infty}}{M}
+ \ \longrightarrow\ 2(m+1)(2D_\infty^l)^n .
+\]
+This limit tends to zero with $n$. All terms together number only
+polynomially many in $H$ for fixed weights.
+
+\paragraph{Absolute values over $p$.}
+At an embedding $\tau$ use the expansion at the prime in
+\S\ref{sec:prime} with $j=f(a)$, $\xi=\Xi$ and
+$\alpha$ there replaced by the column multi-index $\gamma$.
+Use the extra label $b=b_{\tau,a}$, enforced by an indicator in
+the row factor. In the column factor replace $r_2^{(K-1)h}$ by $b^h$.
+This works because
+\[
+    \tau(c_n y_a)^h(1+t)^h
+       =b_{\tau,a}^h\ee\!\big(h(f(a)\Xi+\log(1+t))\big).
+\]
+The same Gauss norm bound applies since $|b|_p\le1$
+and $|f(a)|_p\le1$. With $k$ denoting the series index, the bound is
+\[
+  p^{-k/2}\exp\bigl(-\nu w\cdot(\lambda-\beta)+E_p H\bigr),
+           \qquad E_p=\nu/F+2\log(p)/v_0 .
+\]
+Take a fixed $C>0$ with $C\log(p)/2>\nu$. The rank fraction for
+$k\le CH$ and $w\cdot\lambda\le D_pH$ has upper bound
+\[
+ \frac{d^n2^{-\delta n}(1+\lfloor CH\rfloor)N_{D_p}}{M}
+  \ \longrightarrow\ 2C(m+1)(P2^{-\delta}D_p^l)^n .
+\]
+Again the limit tends to zero. The remaining terms have norm at
+most $\exp((-\nu(D_p-\theta)+E_p)H)$, using
+$w\cdot\beta<\theta H$. The retained matrix has entries of norm at
+most one when this exponent is negative, by integrality and the
+ultrametric inequality.
+
+\paragraph{Taking the norm.}
+For clarity, put $a_0=\nu(D_p-\theta)>0$ and choose
+$0<\varepsilon<1$ with $\varepsilon(1+a_0)<\Delta/8$.
+Take $n$ large enough, then $w_*$ large enough, that both rank
+fractions are eventually below $\varepsilon$, $E_\infty<\Delta/8$
+and $E_p<\Delta/4$. For the fixed weights, summing polynomially
+many terms and the factor $2^M M!$ in the row expansion contribute
+$o(1)$ to the normalized logarithms as $H\to\infty$. The determinant
+bound of \S\ref{sec:interpolation}, with $\varepsilon$ in place
+of $1/74$, gives uniformly
+\begin{align*}
+ \frac{\log|\rho(J)|}{MH}
+   &\le 1-D_\infty+E_\infty+\varepsilon D_\infty+o(1),\\
+ \frac{\log|\tau(J)|_p}{MH}
+   &\le -a_0+E_p+\varepsilon a_0+o(1).
+\end{align*}
+The sum of the two right sides is strictly negative for large $H$.
+The norm $N=N_{F_1/\Q}(J)$ is a nonzero rational integer. Summing
+the two estimates over the $[F_1:\Q]$ embeddings into each algebraic
+closure, with both members of every complex pair counted, gives
+$\log |N|+\log\pabs N<0$. This contradicts $|N|\pabs N\ge1$.
+\end{proof}
+
+\paragraph{Returning to the prime.}
+This finishes the proof of Theorem~\ref{thm:algest}, and hence of
+Theorem~\ref{cor:trans}. In the opening example the two evaluations
+differed even modulo $8$. Their squares agree exactly, and
+$\exp_2(2L(2))$ is transcendental because the integers $2s_m$
+approximate $2L(2)$ too closely for its exponential to be algebraic.
+The same reasoning works for every prime. In particular the minima
+$h_k(E(p)^j)$ in \S\ref{sec:height} tend to infinity for every fixed
+$j\ne0$, by Corollary~\ref{cor:irr}. The proof gives no effective
+rate of growth.
+
+\section{What happens at related inputs?}\label{sec:conditional}
+We have decided the status of a single value and all its integer
+powers. A new question is how many independent values one can obtain
+by changing the input. Equation~\eqref{eq:orbit} puts a restriction
+on this approach.
+
+For the sequence $E(p),E(p^p),E(p^{p^2}),\ldots$, every term belongs to $\Q(E(p),\ee(-p^2))$, since each $p^{p^k+1}$ is an integral multiple of $p^2$.
+Thus even a sequence consisting entirely of transcendental numbers
+here can have transcendence degree at most two. To ask for more
+algebraically independent values, we vary the input by roots of unity.
+
+\subsection{The arithmetic of the logarithm}
+The gaps of \S\ref{sec:gaps} give two facts about $\ell$. The first
+uses only integer polynomials and suffices for the application to
+roots of unity. The second uses the Subspace Theorem.
+
+\begin{lemma}\label{lem:gap}
+No nonzero $P\in\Z[T]$ of degree at most $p$ vanishes at $\ell$.
+\end{lemma}
+\begin{proof}
+Recall that $s_m\le2p^{e_m}$ and
+$\pabs{\ell-s_m}\le p^{-e_{m+1}}$. If $P(\ell)=0$, then
+$p^{e_{m+1}}$ divides
+$P(s_m)$ in $\Z$. The $s_m$ strictly increase, so $P(s_m)\ne0$ for
+all sufficiently large $m$. With $C$ the sum of the absolute values
+of the coefficients, we obtain
+\[
+ p^{e_{m+1}}\le |P(s_m)|\le C\,2^p p^{p e_m}.
+\]
+But $e_{m+1}-p e_m=(p-1)m-1$ tends to infinity.
+\end{proof}
+
+\begin{cor}\label{cor:translog}
+For every prime $p$, the number $L(p)$ is transcendental over $\Q$.
+\end{cor}
+\begin{proof}
+Take $z=p\ell$ and the integers $A_m$ of \eqref{eq:smalllog}.
+If $z$ were algebraic, apply Schlickewei's $p$-adic Subspace Theorem
+\cite[Theorem 1.1]{Evertse} to the primitive vectors $(A_m,1)$. Use
+the forms $X,Y$ at infinity and $X-zY,Y$ at $p$. Each pair is linearly
+independent. For large $m$ the product of the four absolute values is
+$A_m\pabs{z-A_m}\le A_m^{-1}$, since $p\ge2$. The theorem with
+$\delta=1$ puts these vectors in finitely many proper rational subspaces
+of $\Q^2$. Each such subspace meets $Y=1$ in at most one point,
+contradicting strict increase. Thus $z$ and $\ell$ are transcendental.
+\end{proof}
+
+\subsection{A conditional result for twists}
+The December 2026 manuscript \cite[Theorem A]{OAI} asserts the following
+form of the $p$-adic Schanuel conjecture. For $n$ rationally linearly
+independent $z_i\in\Cp$ with $\pabs{z_i}<\rho$, the field generated over
+$\Q$ by the $z_i$ and $\ee(z_i)$ has transcendence degree at least $n$.
+Only the following proposition uses this assertion.
+
+\begin{prop}[Conditional on the $p$-adic Schanuel conjecture]\label{prop:twists}
+Let $\zeta$ be a primitive $(p-1)$st root of unity in $\Q_p$ and put
+$d=[\Q(\zeta):\Q]$. At least $2d-1$ of the $2d$ numbers below
+are algebraically independent over $\Q$.
+\[
+ A_j=E(\zeta^jp),\qquad B_j=E(\zeta^jp^p),\qquad 0\le j<d .
+\]
+\end{prop}
+\begin{proof}
+Lift a generator of $\F_p^\times$ using Theorem~\ref{thm:hensel} for
+$T^{p-1}-1$ (take $\zeta=1$ for $p=2$). Since $\zeta^p=\zeta$,
+$L(\zeta^jp)=\zeta^j\ell$. The convergence argument in
+\eqref{eq:scaled} applies unchanged at $\zeta^jp$, so
+$E(\zeta^jp)^p=\ee(p\zeta^j\ell)$.
+
+Use the $2d$ inputs $p\zeta^j\ell$ and $-p^2\zeta^j$. Their valuations
+are at least two. Since $d\le p-1$, Lemma~\ref{lem:gap} gives
+$\ell\notin\Q(\zeta)$. A rational relation would read $U\ell+V=0$
+with $U,V\in\Q(\zeta)$, so $U=V=0$. The power basis $1,\zeta,\ldots,\zeta^{d-1}$ therefore forces all
+the rational coefficients to vanish.
+Their exponentials are $A_j^p$ and $B_j/A_j^p$ by \eqref{eq:ratio}.
+The inputs contribute at most one to transcendence degree, leaving at
+least $2d-1$ for the field of the displayed values.
+\end{proof}
+
+\smallheading{Example.}
+For $p=5$ take a root $\zeta$ of $T^2+1$ in $\Q_5$ lifting $2\bmod5$.
+Then $d=2$. Under the hypothesis, at least three of
+\[
+ E(5),\quad E(5\zeta),\quad E(3125),\quad E(3125\zeta)
+\]
+are algebraically independent. The count alone does not single out $E(5)$.
+The loss of one in the bound occurs because the common factor $\ell$
+is already transcendental and can account for one generator. Indeed,
+for $z=p\ell$ the inequality $\operatorname{trdeg}_{\Q}\Q(z,\ee(z))\ge1$
+is compatible with algebraic $\ee(z)$.
+
+\section{Reversing the question}\label{sec:effective}
+So far we have fixed a rational input and studied the output.
+The isometry of \S\ref{sec:iso} also lets us go in the opposite
+direction. Fix $w\in\Q\cap(1+p\Z_p)$ with $w\ne1$. There is a unique
+$\lambda\in p\Z_p$ with $E(\lambda)=w$. How well can rational
+numbers approximate this input?
+
+\begin{question}\label{q:effect}
+Can one compute constants $c>0$ and $C>0$ depending only on $p,w$
+such that for every $(a,b)\in\Z^2\setminus\{(0,0)\}$, with
+$H=\max(|a|,|b|)$, one has
+\[
+              \pabs{a+b\lambda}\ge cH^{-C}\,?
+\]
+\end{question}
+The formulation deliberately includes possible zeros on the left.
+A positive answer would imply irrationality of $\lambda$. Equivalently,
+one seeks $h_k(\lambda)\ge (cp^k)^{1/C}$ for every $k\ge0$.
+Indeed a minimizing vector gives the latter bound. In reverse, any pair
+of height $H$ belongs to $\Lambda_k$ up to $k=v_p(a+b\lambda)$, and
+the growth bound excludes an exact zero.
+
+\subsection{A finite answer for \texorpdfstring{$w=1+p$}{w = 1+p}}
+We used \eqref{eq:lift} to determine $\lambda$ modulo $p^{256}$.
+Let $V(H)$ be the largest valuation attained by a nonzero integer pair
+of height at most $H$. For $H<h_{256}(\lambda)$ it is exactly
+$\max\{k<256:h_k(\lambda)\le H\}$. Define
+\[
+ K_p=\max_{0\le k<256}
+       \left\lceil\frac{p^k}{h_k(\lambda)^2}\right\rceil,\qquad
+ D_p=\left\lfloor\log_{10}h_{256}(\lambda)\right\rfloor .
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.96\linewidth}{@{}c@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$p$ & $V(10)$ & $V(10^2)$ & $V(10^3)$ & $V(10^4)$ & $K_p$ & $D_p$\\
+\midrule
+2 & 7 & 13 & 21 & 27 & 150 & 38\\
+3 & 5 & 8 & 13 & 19 & 1519 & 60\\
+5 & 4 & 6 & 9 & 12 & 60 & 89\\
+7 & 2 & 5 & 8 & 9 & 10195 & 107\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent For every integer pair with $1\le H<10^{D_p}$ its valuation $k$
+is below 256. As $p^k\le K_p h_k(\lambda)^2\le K_p H^2$, we obtain
+\begin{equation}\label{eq:finite}
+            \pabs{a+b\lambda}\ge \frac{1}{K_p H^2}
+               \qquad(1\le H<10^{D_p}).
+\end{equation}
+For example, at $p=2$ the pair $(8926,9111)$ attains valuation $27$.
+
+\smallheading{Rational coefficients.}
+Write $a=A/B$ and $b=C/D$ in lowest terms, with at least one nonzero.
+If $H=\max(\hgt(a),\hgt(b))$, then $(AD,BC)$ has height at most $H^2$.
+Since $\pabs{BD}\le1$, clearing denominators gives the lower bound
+$1/(K_p H^4)$ whenever $H^2<10^{D_p}$. Extending such estimates to
+arbitrary height remains a separate problem.
+
+\smallheading{Why a range matters.}
+Even an irrational $\lambda$ admits very close linear forms. If
+$(H+1)^2>p^k$, two of the $(H+1)^2$ pairs in $\{0,\ldots,H\}^2$
+give the same residue of $a+b\lambda$ modulo $p^k$. Their difference
+is nonzero and has height at most $H$. Taking the largest such $k$
+gives a form of norm at most $p/(H+1)^2$. Thus no uniform bound in
+Question~\ref{q:effect} can have exponent $C<2$.
+
+\paragraph{What remains open.}
+For $E(p)$ the gaps in $L(p)$ gave us an explicit sequence of
+approximants. For $\lambda=E^{-1}(1+p)$ we can lift one digit at a
+time, but this construction gives no comparable control on the gaps.
+At $p=2$ we know from \eqref{eq:finite} that
+$\pabs{a+b\lambda}\ge 1/(150H^2)$ for $1\le H<10^{38}$.
+Can one extend a bound of this kind to every height? The distinction
+between a long finite computation and an argument valid for all
+indices is the same one we encountered in the first digits of $E(2)$.
+
+\clearpage
+\appendix
+\section{How long must a coefficient recurrence be?}\label{sec:rank}
+In \S\ref{sec:reduction} we used the gaps of the logarithmic
+derivative to rule out an eventual recurrence. That argument lets
+the starting index be arbitrarily large. How much can we prove
+from just the first $N$ coefficients? For $p=2$ and $N=256$ the
+exact order is $127$. We will prove a lower bound of $65$ by
+retaining independent rows of a matrix, then allow errors in its
+entries.
+
+\subsection{A determinant of coefficients}
+
+A determinant gives a lower bound valid at every precision. We give a
+direct proof of the identity of Schmidt \cite[Theorem 1.1]{Schmidt}.
+Set $u_n=0$ for $n<0$.
+
+\begin{lemma}\label{lem:det}
+For $r\ge1$ the matrix $M=(u_{pi-j})_{1\le i,j\le r}$ has determinant
+\[
+  \det M=\prod_{i=1}^r \frac{p^i i!}{(pi)!}\in\Z_p^\times .
+\]
+\end{lemma}
+\begin{proof}
+Factor $E(x)=\exp(x)B(x^p)$ over $\Q[[x]]$ with $B=\sum b_jx^j$ and
+$b_0=1$. With $1/n!=0$ by convention for negative indices here,
+\[
+ u_{pi-j}=\sum_{k=1}^i b_{i-k}\frac{1}{(pk-j)!}.
+\]
+The lower triangular factor $(b_{i-k})_{k\le i}$ has diagonal one.
+In the remaining matrix multiply row $i$ by $(pi-1)!$. Column $j$
+now evaluates the monic falling factorial of degree $j-1$ at $pi-1$,
+also giving zero when $j>pi$. Subtracting earlier columns changes
+these polynomials to powers. The Vandermonde determinant gives
+\[
+ \det M=\frac{\prod_{k<i}p(i-k)}{\prod_{i=1}^r(pi-1)!}
+       =\prod_{i=1}^r\frac{p^{i-1}(i-1)!}{(pi-1)!}.
+\]
+This equals the claimed product. Since $v_p((pi)!)=i+v_p(i!)$,
+each factor is a unit.
+\end{proof}
+
+\smallheading{A direct proof of nonsingularity modulo $p$.}
+
+For the rank bound, we can also prove nonsingularity directly in
+characteristic $p$.
+
+Work in $\F_p[[x]]$, write $D=x\,\dd/\dd x$, and put
+$H=\sum_{j\ge1}x^{p^j}$. Define $P_0=x$, $P_{j+1}=DP_j+xP_j$,
+and $Q_j=P_j\Ep$. By \eqref{eq:coeff},
+\[
+ Q_{j+1}=DQ_j-HQ_j.
+\]
+The operator $D$ kills all coefficients in degrees divisible by $p$.
+On this progression $Q_0$ first has a nonzero coefficient at $p$,
+since $u_{p-1}=1/(p-1)!$. As $H$ starts with $x^p$ and has only
+multiples of $p$ as exponents, the first nonzero coefficient of $Q_j$
+on the progression occurs at $p(j+1)$ by induction. Each $P_j$ is
+monic of degree $j+1$ with zero constant term. Replacing the columns
+for $x,\ldots,x^r$ by those for $P_0,\ldots,P_{r-1}$ therefore makes
+$M$ lower triangular with nonzero diagonal.
+
+\begin{cor}\label{cor:rank}
+For $N\ge p$ let $r=\lfloor N/p\rfloor$. The least recurrence order
+$d_N$ for the first $N$ coefficients modulo $p$ satisfies
+\[
+ d_N\ \ge\ m:=r-\left\lfloor\frac{r-1}{p}\right\rfloor .
+\]
+\end{cor}
+\begin{proof}
+Retain the rows with $pi\ge r$. There are $m$ such rows and they remain
+independent modulo $p$. Each is a reversed window of $r$ consecutive
+coefficients with indices between $0$ and $N-1$. If a recurrence has order
+$d<r$, the first $d$ entries in chronological order determine each such
+window linearly. All rows therefore lie in a space of dimension at most
+$d$. Thus $m\le d$. Orders $d\ge r$ satisfy the bound automatically.
+\end{proof}
+At $p=2$ and $N=256$ we retain rows $64$ through $128$. This gives
+$d_N\ge65$, while exact elimination
+gives $127$. The lower bound uses only the determinant. The finite
+test imposes every available equation. If a recurrence applies only
+after a fixed initial segment of $s$ terms, retain instead $pi\ge r+s$.
+The number of retained rows still grows without bound. This gives
+another proof that no eventual recurrence exists.
+
+\subsection{Allowing two kinds of error}\label{sec:tensor}
+The matrix estimate in \emph{Arithmetic tensor geometry} \cite{ATG}
+suggests testing recurrences even when a multiple of a prime power and a
+small real error are both permitted. We adapt its minor argument to any
+prime and supply the proof. No general tensor comparison is assumed.
+
+Fix $q\ge1$. Form the $m$ by $r$ matrix $W$ of the retained windows in
+Corollary~\ref{cor:rank}, lifting each entry to the integer in $[0,p^q)$
+representing $u_{pi-j}\bmod p^q$. Choose an integer $r$ by $m$ matrix $D$
+with $WD\equiv I_m\pmod{p^q}$. This is possible since some $m$ columns
+form a square matrix invertible modulo $p$. Invert it modulo $p^q$ and
+put zero rows in the other positions. Fix $D$ before measuring the error.
+
+\begin{prop}\label{prop:robust}
+Suppose $W=Z+p^qG+R$ with $Z$ having entries in $p^{-b}\Z$ for an
+integer $b\ge0$, $G$ integral and $R$ real. Write $\|A\|_F^2=\sum_{ij}A_{ij}^2$.
+If $\|RD\|_F\le\epsilon\sqrt m$ with $0\le\epsilon<1$, then
+\[
+ \operatorname{rank}_{\Q}Z\ \ge\
+ (1-\epsilon^2)m\,
+ \frac{q-\log_p(1+\epsilon/\sqrt{1-\epsilon^2})}{q+b}.
+\]
+\end{prop}
+\begin{proof}
+Put $T=I_m-RD=ZD+p^q C$ with $C$ integral. Let $s$ be the real rank
+of $T$ and $d$ the rank of $Z$. On $\ker T$, the map $RD$ acts as the
+identity. Extend an orthonormal basis of this kernel to one of the whole
+space. The sum of squared lengths of the images is $\|RD\|_F^2$, so
+$m-s\le\epsilon^2m$. We may assume $d<s$.
+
+Choose a nonzero minor $\Delta$ of $T$ of size $s$. Expand by rows
+using $ZD+p^qC$. A term using more than $d$ rows from $ZD$ vanishes.
+Every remaining term belongs to $p^{q(s-d)-bd}\Z$. In ordinary size,
+\[
+ p^{q(s-d)-bd}\le|\Delta|\le(1+\epsilon\sqrt{m/s})^s .
+\]
+For the upper bound, the chosen submatrix has Frobenius norm at most
+$\sqrt s+\epsilon\sqrt m$. Apply Hadamard's inequality and the
+arithmetic--geometric mean inequality to the squared row lengths.
+Taking base-$p$ logarithms and substituting $s\ge(1-\epsilon^2)m$
+gives the claim when the numerator is positive. Otherwise it is trivial.
+\end{proof}
+\smallheading{Example.}
+For $p=2$, $N=4$ and $q=2$, the coefficients $1,1,1,2/3$ give
+\[
+ W=\begin{pmatrix}1&1\\2&1\end{pmatrix},\qquad
+ D=\begin{pmatrix}-1&1\\2&-1\end{pmatrix},\qquad WD=I_2 .
+\]
+This illustrates why we measure the error after multiplication by $D$.
+Even a small entrywise error in $R$ can be amplified by that step.
+
+If $Z$ consists of windows from a sequence satisfying a recurrence of
+order $d$, its rank is at most $d$. At $p=2$, $N=256$, $q=16$, $b=4$
+and $\epsilon=1/4$, there are $65$ retained rows. We obtain
+\[
+ d\ge\frac{195}{64}\bigl(16-\log_2(1+1/\sqrt{15})\bigr)>47,
+\]
+since $(1+1/\sqrt{15})^3<2$. Thus $d\ge48$ even with these errors.
+A scalar approximation to $E(p)$ alone supplies neither the windows
+nor the simultaneous approximation hypotheses of the finite-prime
+transfer theorem in \cite{ATG}.
+
+\section{A possible strengthening with repeated centres}\label{sec:strong}
+The proof of Theorem~\ref{thm:algest} uses distinct multiplicative
+centres. If several rows may share such a centre, we can try to replace
+the construction of paired digits by a rectangular grid. We give the
+argument separately since the main theorem needs only exponent $2$.
+
+We use the interpolation theorem of Liu, Jiang and Zhang
+\cite[Theorem 2]{LJZ}, which permits repeated multiplicative centres.
+The use of a common algebraic determinant and auxiliary integer
+coordinates is related to the grids in \cite[\S\S4--5]{AdelicField}.
+We retain the saving at infinity from the
+integer approximants.
+
+\begin{prop}[Proposed stronger estimate]\label{prop:grid}
+Under the hypotheses of Theorem~\ref{thm:algest}, for every $\mu>1$
+one has $A^\mu\pabs{\xi-A}\ge1$ for all sufficiently large positive
+integers $A$.
+\end{prop}
+\begin{proof}
+The case $\xi=0$ is immediate. For $\xi\ne0$ retain the field,
+basis, directions $g_\tau$ and $\Xi=e\xi$ of \S\ref{sec:centres}. Fix $1<\nu<\mu$. Arbitrarily
+large violations give $\pabs{u-\Xi}\le\exp(-\nu\lceil\log u\rceil)$ for $u=eA$, since
+$e^\mu u^{-\mu}\le\exp(-\nu\lceil\log u\rceil)$ eventually.
+
+Set $Q=2^n$. Instead of encoding words, use all pairs
+\[
+ (a,b)\in\{0,\ldots,Q-1\}^r\times\{0,\ldots,Q-1\},
+ \qquad y_{a,b}=z^a,\qquad f(a,b)=b .
+\]
+There are $K=Q^{r+1}$ centres, and exactly $Q$ above each multiplicative
+coordinate. For each $\tau$ the vector $a-bg_\tau$ takes at most
+$C_1 Q^r$ values. Indeed coordinate $i$ ranges in an interval with
+at most $(1+|(g_\tau)_i|)Q$ integers, and there are only finitely
+many embeddings. The factors $\tau(c_n z^{a-bg_\tau})$ therefore
+obey the required count. The logarithmic cost of clearing and
+bounding the multiplicative coordinates is $O(Q)$.
+
+In the choice of cutoffs take $d=2^{r+1}$, $W=4$, $P=dW$ and
+$\delta=1$. The gap exists since $\nu>1$. Use the same $m=l\cdot n$,
+$w_0=W^n$ and $v_0=2K\theta^m w_0$. In addition to the volume
+condition, Theorem 2 requires $Q\theta^m<1$. This follows from
+$\theta^l<2/P$ and $P>4$. Whenever $y_{a,b}=y_{a',b'}$ for
+distinct pairs, we have $a=a'$ and $b\ne b'$. The additive
+centres $bu_i$ and $b'u_i$ differ for every $i$ since $u_i>0$.
+Thus all the hypotheses of that theorem hold, and it supplies the
+nonzero minor.
+
+The ordinary label count is unchanged since $f$ has $2^n$ values.
+The bound for the number of extra labels at $\tau$ is now
+$C_1Q^r=C_1d^n2^{-n}$. This multiplies the earlier rank fraction
+by a fixed constant and preserves its decay. Also
+$Q/w_0=2^{-n}$. The two expansions and the norm contradiction
+therefore apply with these parameters.
+\end{proof}
+
+\clearpage
+\section{Checking the computations}\label{sec:check}
+The calculations give sixteen residues at precision $256$.
+For each of the four primes we use $E(p)$, $E(p)^2$, $E(2p)$ and
+the unique $\lambda$ with $E(\lambda)=1+p$. The first twelve occur
+in \S\ref{sec:digits}, the remaining four in \S\ref{sec:effective}.
+
+\paragraph{A certificate for the common bound.}
+There is a way to check the height bound $10^{38}$ without finding an
+exact minimum. Suppose $u=(a,b)$ and $v=(c,d)$ are independent vectors
+in $\Lambda_k(y)$ and
+\[
+ H\max\{|a|+|b|,|c|+|d|\}<p^k.
+\]
+Every $w=(s,t)\in\Lambda_k(y)$ satisfies
+\[
+ sb-ta=(s+tr_k)b-(a+br_k)t\equiv0\pmod{p^k}.
+\]
+If $\|w\|_\infty\le H$, then $|sb-ta|\le H(|a|+|b|)<p^k$.
+Thus $\det(w,u)=0$. The same argument gives $\det(w,v)=0$.
+Independence forces $w=0$. For the sixteen residues at $k=256$,
+the supplied bases satisfy the displayed inequality with $H=10^{38}$.
+This proves the common lower bound directly from the integer data.
+
+\paragraph{Reproducing the tables.}
+Run \texttt{python3 experiments.py} with Python 3.9 or later.
+Add \texttt{--json} to reproduce \texttt{certificates.json}.
+It contains the 256 digits of each value, reduced coefficients and lattice bases.
+For each basis one can check the two congruences, absolute determinant
+$p^k$, and the inequalities in Lemma~\ref{lem:lattice}. These verify the
+minimum without repeating the reduction procedure. The program also checks
+\eqref{eq:ratio} at $p$, $2p$ and $-p$. Run \texttt{python3 verify.py} for
+independent checks using a product of exponential series and the
+Berlekamp--Massey algorithm.
+
+\begingroup
+\small
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{Conrad}
+K. Conrad.
+\href{https://kconrad.math.uconn.edu/blurbs/gradnumthy/AHrootofunity.pdf}{\emph{Artin--Hasse-type series and roots of unity}}.
+Expository notes, \S2.
+\bibitem{KM}
+J. Kramer-Miller.
+\href{https://arxiv.org/abs/2404.06968}{Transcendence properties of the Artin--Hasse exponential modulo $p$}.
+\emph{Algebra \& Number Theory} \textbf{20} (2026), 1597--1614.
+\href{https://doi.org/10.2140/ant.2026.20.1597}{doi:10.2140/ant.2026.20.1597}.
+\bibitem{Mahler}
+Y. Nesterenko.
+\href{https://ems.press/content/book-chapter-files/27396?nt=1}{Mahler and transcendence. Effective constructions in transcendental number theory}.
+\emph{Documenta Mathematica}, Extra Volume Mahler Selecta (2019), 123--148.
+\bibitem{Evertse}
+J.-H. Evertse.
+\href{https://pub.math.leidenuniv.nl/~evertsejh/dio2011-padicsubspace.pdf}{\emph{The $p$-adic Subspace Theorem}}.
+Master course in Diophantine equations, May 2011, Theorem 1.1.
+\bibitem{Adelic}
+GPT-6.2 Astra (OpenAI), operated by J. C. Woods.
+\href{https://aixiv.online/pdf/2612.02326}{\emph{The irrationality exponent of a $p$-adic logarithm}}.
+aiXiv:2612.02326, 6 December 2026, Theorem 3, p.~12.
+\href{https://doi.org/10.5281/zenodo.24916677}{Archived release 3}.
+\bibitem{LJZ}
+J. Liu, K. Jiang and P. Zhang.
+\href{https://arxiv.org/abs/2610.10192v3}{\emph{Irrationality exponents of logarithms of positive rational numbers}}.
+arXiv:2610.10192v3, 2026, Corollary 4.
+\bibitem{Krisman}
+S. Krisman.
+\href{https://hexagonmath.org/pdf/2612.00611v1}{\emph{The $\ell$-adic irrationality exponent of $\ell$-adic logarithms of rational numbers is two}}.
+Hexagon 2612.00611v1, 2026, \S\S3--4.
+\bibitem{AdelicField}
+GPT-6.2 Astra (OpenAI), operated by J. C. Woods.
+\href{https://aixiv.online/pdf/2612.02561}{\emph{Adelic linear forms in logarithms of algebraic numbers}}.
+aiXiv:2612.02561, 6 December 2026, \S\S4--5.
+
+\bibitem{OAI}
+OpenAI.
+\href{https://github.com/openai/math/blob/main/preprints/The-p-adic-Schanuel-conjecture-December-11-2026/paper.pdf}{\emph{The $p$-adic Schanuel conjecture}}.
+December 2026 preprint, Theorem A. Used as a hypothesis in \S\ref{sec:conditional}.
+\bibitem{Schmidt}
+M. Schmidt.
+\href{https://arxiv.org/abs/2106.06084}{A determinant of the Artin--Hasse exponential coefficients}.
+\emph{Integers} \textbf{22} (2022), A11.
+\bibitem{ATG}
+OpenAI.
+\href{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{\emph{Arithmetic tensor geometry}}.
+December 2026 preprint. See the rank estimate with two errors and the theorem
+on transfer through a finite prime.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,419 @@
+ArtinHasse.AH_eq_formalExp.{u_1} {K : Type u_1} [Field K] {p : ℕ} [CharZero K] (hp : 2 ≤ p) :
+  AH K p = formalExp (logAH K p)
+ArtinHasse.AH_functional.{u_1} {K : Type u_1} [Field K] {p : ℕ} [CharZero K] (hp : 2 ≤ p) :
+  dilate p (AH K p) = AH K p ^ p * correction K p
+ArtinHasse.dwork_iff {p : ℕ} [hp : Fact (Nat.Prime p)] (F : PowerSeries ℚ_[p]) (h0 : PowerSeries.constantCoeff F = 1) :
+  (∃ Z, (PowerSeries.map (inc p)) Z = F) ↔
+    ∃ G,
+      PowerSeries.constantCoeff G = 1 ∧
+        (PowerSeries.map (red p)) G = 1 ∧ dilate p F = F ^ p * (PowerSeries.map (inc p)) G
+ArtinHasse.AH_integral (p : ℕ) [h : Fact (Nat.Prime p)] : ∃ Z, (PowerSeries.map (inc p)) Z = AH ℚ_[p] p
+ArtinHasse.AH_transcendental.{u_1} {K : Type u_1} [Field K] {p : ℕ} [CharZero K] (hp : 2 ≤ p) :
+  Transcendental (Polynomial K) (AH K p)
+ArtinHasse.reduced_not_rational {p : ℕ} [hp : Fact (Nat.Prime p)] : ¬RationalAtZero (reducedAH p)
+ArtinHasse.reduced_no_recurrence {p : ℕ} [hp : Fact (Nat.Prime p)] (Q : Polynomial (ZMod p)) (hq : Q.coeff 0 ≠ 0)
+  (N : ℕ) : ∃ n ≥ N, (PowerSeries.coeff n) (↑Q * reducedAH p) ≠ 0
+ArtinHasse.summable_AH_extension_iff.{u_1} (p : ℕ) [Fact (Nat.Prime p)] {K : Type u_1} [NormedField K]
+  [NormedAlgebra ℚ_[p] K] [CompleteSpace K] (t : K) :
+  (Summable fun n => (algebraMap ℚ_[p] K) ((PowerSeries.coeff n) (AH ℚ_[p] p)) * t ^ n) ↔ ‖t‖ < 1
+ArtinHasse.E_isometry {p : ℕ} [hp : Fact (Nat.Prime p)] {x y : ℚ_[p]} (hx : ‖x‖ < 1) (hy : ‖y‖ < 1) :
+  ‖E x - E y‖ = ‖x - y‖
+ArtinHasse.E_inverse {p : ℕ} [hp : Fact (Nat.Prime p)] (w : ℚ_[p]) (hw : ‖w - 1‖ < 1) : ∃! x, ‖x‖ < 1 ∧ E x = w
+ArtinHasse.E_functional {p : ℕ} [hp : Fact (Nat.Prime p)] {t : ℚ_[p]} (ht : ‖t‖ < 1) :
+  E (t ^ p) = E t ^ p * value (correction ℚ_[p] p) t
+ArtinHasse.orbit_at_most_one {p : ℕ} [hp : Fact (Nat.Prime p)] {a : ℕ} (ha : p ∣ a) (hpos : 0 < a)
+  (mahler : Transcendental ℚ (expNegPSq p)) : {i | IsAlgebraic ℚ (orbit p a i)}.Subsingleton
+ArtinHasse.orbit_powers_at_most_one {p : ℕ} [hp : Fact (Nat.Prime p)] {a : ℕ} (ha : p ∣ a) (hpos : 0 < a)
+  (mahler : Transcendental ℚ (expNegPSq p)) {k : ℕ} (hk : 0 < k) : {i | IsAlgebraic ℚ (orbit p a i ^ k)}.Subsingleton
+ArtinHasse.E_truncation {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} (hx : ‖x‖ < 1) (k : ℕ) :
+  ‖E x - ∑ i ∈ Finset.range k, (PowerSeries.coeff i) (AH ℚ_[p] p) * x ^ i‖ ≤ ‖x‖ ^ k
+ArtinHasse.irrational_iff_escapes {p : ℕ} [hp : Fact (Nat.Prime p)] (y : ℚ_[p]) : (¬∃ q, ↑q = y) ↔ escapes y
+ArtinHasse.Certificates.certify {m r H : ℤ} (a b c d : ℤ)
+  (test : 0 < m ∧ m ∣ a + b * r ∧ m ∣ c + d * r ∧ a * d - b * c ≠ 0 ∧ H * (|a| + |b|) < m ∧ H * (|c| + |d|) < m) :
+  Certificates.Excludes m r H
+ArtinHasse.Certificates.ep_2 :
+  Certificates.Excludes (2 ^ 256) 72950199474758831146892505959799366149761017365809554193238959084772087826359
+    (10 ^ 38)
+def ArtinHasse.CpSchanuel : (p : ℕ) → [Fact (Nat.Prime p)] → Prop :=
+fun p [Fact (Nat.Prime p)] =>
+  ∀ (n : ℕ) (z : Fin n → ℂ_[p]),
+    (∀ (i : Fin n), ‖z i‖ < ↑p ^ (-1 / (↑p - 1))) →
+      ↑(Module.finrank ℚ ↥(Submodule.span ℚ (Set.range z))) ≤
+        Algebra.trdeg ℚ ↥(IntermediateField.adjoin ℚ (Set.range z ∪ Set.range (NormedSpace.exp ∘ z)))
+def ArtinHasse.SubspaceInput : (p : ℕ) → [Fact (Nat.Prime p)] → Prop :=
+fun p [Fact (Nat.Prime p)] =>
+  ∀ (z : ℚ_[p]),
+    IsAlgebraic ℚ z → ∃ s, ∀ (A : ℕ), 0 < A → ‖z - ↑A‖ * ↑A ^ 2 ≤ 1 → ∃ t ∈ s, t ≠ (0, 0) ∧ t.1 * ↑A + t.2 = 0
+def ArtinHasse.GoodApproximations : {p : ℕ} → [hp : Fact (Nat.Prime p)] → ℚ_[p] → Prop :=
+fun {p} [Fact (Nat.Prime p)] z => ∀ (C N : ℕ), ∃ A, N < A ∧ ‖z - ↑A‖ * ↑A ^ p < ‖↑p‖ ^ C
+def ArtinHasse.Rank.Recurrent : {K : Type} → [Field K] → {m r : ℕ} → Matrix (Fin m) (Fin r) K → ℕ → Prop :=
+fun {K} [Field K] {m r} A d =>
+  ∃ c, ∀ (j : Fin r) (h : d ≤ ↑j) (i : Fin m), A i j.rev = ∑ k, c k * A i ⟨↑j - d + ↑k, ⋯⟩.rev
+ArtinHasse.E_pow_eq_exp {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} (hx : ‖x‖ = ‖↑p‖) :
+  E x ^ p = pExp (↑p * value (logAH ℚ_[p] p) x)
+ArtinHasse.twist_log {p : ℕ} [hp : Fact (Nat.Prime p)] {z : ℚ_[p]} (hz : z ^ p = z) :
+  value (logAH ℚ_[p] p) (z * ↑p) = z * ell p
+ArtinHasse.ell_series {p : ℕ} [hp : Fact (Nat.Prime p)] : HasSum (fun j => ↑p ^ (p ^ j - j)) (ell p)
+ArtinHasse.ell_error {p : ℕ} [hp : Fact (Nat.Prime p)] (m : ℕ) :
+  ‖ell p - ↑(partialL p m)‖ ≤ ‖↑p‖ ^ (p ^ (m + 1) - (m + 1))
+ArtinHasse.partialL_le {p : ℕ} [hp : Fact (Nat.Prime p)] (m : ℕ) : partialL p m ≤ 2 * p ^ (p ^ m - m)
+ArtinHasse.index_gap {p : ℕ} [hp : Fact (Nat.Prime p)] {C m : ℕ} (hm : C + 2 * p + 1 < m) :
+  C + (p ^ m - m + 2) * p < p ^ (m + 1) - (m + 1)
+ArtinHasse.ell_gap {p : ℕ} [hp : Fact (Nat.Prime p)] (P : Polynomial ℤ) (hne : P ≠ 0) (hd : P.natDegree ≤ p) :
+  (Polynomial.aeval (ell p)) P ≠ 0
+ArtinHasse.ell_not_mem {p : ℕ} [hp : Fact (Nat.Prime p)] (F : IntermediateField ℚ ℚ_[p]) [FiniteDimensional ℚ ↥F]
+  (hd : Module.finrank ℚ ↥F ≤ p) : ell p ∉ F
+ArtinHasse.scaled_ell_approximations (p : ℕ) [hp : Fact (Nat.Prime p)] : GoodApproximations (↑p * ell p)
+ArtinHasse.scaled_ell_exp (p : ℕ) [Fact (Nat.Prime p)] : pExp (↑p * ell p) = E ↑p ^ p
+ArtinHasse.ell_transcendental {p : ℕ} [hp : Fact (Nat.Prime p)] (sub : SubspaceInput p) : Transcendental ℚ (ell p)
+ArtinHasse.consequence_of_algebraic_power {p : ℕ} [hp : Fact (Nat.Prime p)] {k : ℕ} (hk : 0 < k)
+  (h : IsAlgebraic ℚ (E ↑p ^ k)) : ∃ z, ‖z‖ ≤ ‖↑p‖ ^ 2 ∧ IsAlgebraic ℚ (pExp z) ∧ GoodApproximations z
+ArtinHasse.irrational_power_of_log_bound {p : ℕ} [hp : Fact (Nat.Prime p)] {k : ℕ} (hk : 0 < k)
+  (bound :
+    ∀ (z : ℚ_[p]), ‖z‖ ≤ ‖↑p‖ ^ 2 → IsAlgebraic ℚ (pExp z) → ∃ C N, ∀ (A : ℕ), N < A → ‖↑p‖ ^ C ≤ ‖z - ↑A‖ * ↑A ^ p) :
+  ¬∃ q, ↑q = E ↑p ^ k
+ArtinHasse.Twists.trdeg_cover {K : Type} [Field K] [CharZero K] (s t : Set K)
+  (h : ∀ x ∈ t, IsAlgebraic (↥(Algebra.adjoin ℚ s)) x) :
+  Algebra.trdeg ℚ ↥(IntermediateField.adjoin ℚ t) ≤ Cardinal.mk ↑s
+ArtinHasse.Twists.eliminate {K : Type} [Field K] [CharZero K] (Y T : Set K) (ℓ : K) (n : ℕ)
+  (ht : ↑n ≤ Algebra.trdeg ℚ ↥(IntermediateField.adjoin ℚ T))
+  (cover :
+    ∀ (s : Set K),
+      ℓ ∈ s → (∀ y ∈ Y, IsAlgebraic (↥(Algebra.adjoin ℚ s)) y) → ∀ t ∈ T, IsAlgebraic (↥(Algebra.adjoin ℚ s)) t) :
+  ∃ B ⊆ Y, AlgebraicIndependent ℚ Subtype.val ∧ ↑n ≤ Cardinal.mk ↑B + 1
+ArtinHasse.Twists.two_blocks {K : Type} [Field K] [CharZero K] {d : ℕ} (F : IntermediateField ℚ K) (u : Fin d → K)
+  (c ℓ : K) (hi : LinearIndependent ℚ u) (hu : ∀ (i : Fin d), u i ∈ F) (hc : c ∈ F) (hc0 : c ≠ 0) (hl : ℓ ∉ F) :
+  LinearIndependent ℚ (Sum.elim (fun i => u i * ℓ) fun i => u i * c)
+ArtinHasse.Twists.twist_count {K : Type} [Field K] [CharZero K] {d : ℕ} (F : IntermediateField ℚ K) (u A B : Fin d → K)
+  (c ℓ : K) (p : ℕ) (disc : K → Prop) (ex : K → K) (sch : Twists.SchanuelOn K d disc ex) (hi : LinearIndependent ℚ u)
+  (hu : ∀ (i : Fin d), u i ∈ F) (hc : c ∈ F) (hc0 : c ≠ 0) (hl : ℓ ∉ F) (hau : ∀ (i : Fin d), IsAlgebraic ℚ (u i))
+  (hac : IsAlgebraic ℚ c) (h1 : ∀ (i : Fin d), disc (u i * ℓ)) (h2 : ∀ (i : Fin d), disc (u i * c))
+  (ha : ∀ (i : Fin d), ex (u i * ℓ) = A i ^ p) (hb : ∀ (i : Fin d), ex (u i * c) = B i / A i ^ p) :
+  ∃ S ⊆ Set.range A ∪ Set.range B, AlgebraicIndependent ℚ Subtype.val ∧ 2 * d ≤ S.ncard + 1
+ArtinHasse.root_degree {p : ℕ} [hp : Fact (Nat.Prime p)] {ζ : ℚ_[p]} (hz : ζ ^ (p - 1) = 1) :
+  IsIntegral ℚ ζ ∧ (minpoly ℚ ζ).natDegree ≤ p - 1 ∧ ‖ζ‖ = 1
+ArtinHasse.twisted_values {p : ℕ} [hp : Fact (Nat.Prime p)] {ζ : ℚ_[p]} (hz : ζ ^ (p - 1) = 1)
+  (sch : smallSchanuel p (minpoly ℚ ζ).natDegree) :
+  have d := (minpoly ℚ ζ).natDegree;
+  have A := fun i => E (ζ ^ ↑i * ↑p);
+  have B := fun i => E (ζ ^ ↑i * ↑p ^ p);
+  ∃ S ⊆ Set.range A ∪ Set.range B, AlgebraicIndependent ℚ Subtype.val ∧ 2 * d ≤ S.ncard + 1
+ArtinHasse.embed_exp {p : ℕ} [hp : Fact (Nat.Prime p)] (x : ℚ_[p]) :
+  NormedSpace.exp ((embedP p) x) = (embedP p) (pExp x)
+ArtinHasse.in_exp_disc (p : ℕ) [hp : Fact (Nat.Prime p)] : ‖↑p‖ ^ 2 < ↑p ^ (-1 / (↑p - 1))
+ArtinHasse.restrict_schanuel {p : ℕ} [hp : Fact (Nat.Prime p)] (sch : CpSchanuel p) (d : ℕ) : smallSchanuel p d
+ArtinHasse.twisted_values_from_Cp {p : ℕ} [hp : Fact (Nat.Prime p)] {ζ : ℚ_[p]} (hz : ζ ^ (p - 1) = 1)
+  (sch : CpSchanuel p) :
+  have d := (minpoly ℚ ζ).natDegree;
+  have A := fun i => E (ζ ^ ↑i * ↑p);
+  have B := fun i => E (ζ ^ ↑i * ↑p ^ p);
+  ∃ S ⊆ Set.range A ∪ Set.range B, AlgebraicIndependent ℚ Subtype.val ∧ 2 * d ≤ S.ncard + 1
+ArtinHasse.Rank.rank_minor {K : Type} [Field K] {m n s : ℕ} (A : Matrix (Fin m) (Fin n) K) (hs : A.rank = s) :
+  ∃ f g, Function.Injective f ∧ Function.Injective g ∧ (A.submatrix f g).det ≠ 0
+ArtinHasse.Rank.det_dvd {s : ℕ} (A C : Matrix (Fin s) (Fin s) ℤ) (L : ℤ) : L ^ (s - (Rank.rat A).rank) ∣ (A + L • C).det
+ArtinHasse.Rank.frob_minor {m s : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) {f g : Fin s → Fin m} (hf : Function.Injective f)
+  (hg : Function.Injective g) : ‖A.submatrix f g‖ ≤ ‖A‖
+ArtinHasse.Rank.kernel_cost {m : ℕ} (T R : Matrix (Fin m) (Fin m) ℝ) (h : T = 1 - R) : ↑m ≤ ↑T.rank + ‖R‖ ^ 2
+ArtinHasse.Rank.hadamard {s : ℕ} (A : Matrix (Fin s) (Fin s) ℝ) : |A.det| ≤ ∏ i, ‖WithLp.toLp 2 (A i)‖
+ArtinHasse.Rank.det_le {s : ℕ} (A : Matrix (Fin s) (Fin s) ℝ) (hs : 0 < s) {u : ℝ} (hu : 0 ≤ u) (ha : ‖A‖ ≤ u * √↑s) :
+  |A.det| ≤ u ^ s
+ArtinHasse.Rank.arithmetic {s : ℕ} (A C : Matrix (Fin s) (Fin s) ℤ) (L : ℤ) (hL : 0 < L)
+  (hd : (Rank.realMat (A + L • C)).det ≠ 0) : ↑L ^ s ≤ ↑L ^ (Rank.rat A).rank * |(Rank.realMat (A + L • C)).det|
+ArtinHasse.Rank.minor_bound {m s p q b : ℕ} (hp : 1 < p) (T : Matrix (Fin m) (Fin m) ℝ) (A C : Matrix (Fin m) (Fin m) ℤ)
+  (he : ↑p ^ b • T = Rank.realMat (A + ↑p ^ (q + b) • C)) (f g : Fin s → Fin m) (h : (T.submatrix f g).det ≠ 0) {u : ℝ}
+  (hu : 1 ≤ u) (hdet : |(T.submatrix f g).det| ≤ u ^ s) : ↑s * (↑q - Real.logb (↑p) u) ≤ (↑q + ↑b) * ↑(Rank.rat A).rank
+ArtinHasse.Rank.block_bound {m p q b : ℕ} (hp : 1 < p) (hq : 0 < q) (A C : Matrix (Fin m) (Fin m) ℤ)
+  (R : Matrix (Fin m) (Fin m) ℝ) (he : ↑p ^ b • (1 - R) = Rank.realMat (A + ↑p ^ (q + b) • C)) {ε : ℝ} (h0 : 0 ≤ ε)
+  (h1 : ε < 1) (hR : ‖R‖ ≤ ε * √↑m) :
+  (1 - ε ^ 2) * ↑m * ((↑q - Real.logb (↑p) (Rank.factor ε)) / (↑q + ↑b)) ≤ ↑(Rank.rat A).rank
+ArtinHasse.Rank.two_error_rank {m r p q b : ℕ} (hp : 1 < p) (hq : 0 < q) (W A G : Matrix (Fin m) (Fin r) ℤ)
+  (D : Matrix (Fin r) (Fin m) ℤ) (H : Matrix (Fin m) (Fin m) ℤ) (R : Matrix (Fin m) (Fin r) ℝ)
+  (hinv : W * D = 1 + ↑p ^ q • H)
+  (he : ↑p ^ b • Rank.realMat W = Rank.realMat A + ↑p ^ (q + b) • Rank.realMat G + ↑p ^ b • R) {ε : ℝ} (h0 : 0 ≤ ε)
+  (h1 : ε < 1) (hR : ‖R * Rank.realMat D‖ ≤ ε * √↑m) :
+  (1 - ε ^ 2) * ↑m * ((↑q - Real.logb (↑p) (Rank.factor ε)) / (↑q + ↑b)) ≤ ↑(Rank.rat A).rank
+ArtinHasse.Rank.rank_48 {d : ℕ}
+  (h : (1 - (1 / 4) ^ 2) * 64 * ((16 - Real.logb 2 (Rank.factor (1 / 4))) / (16 + 4)) ≤ ↑d) : 48 ≤ d
+ArtinHasse.Rank.window_rank {K : Type} [Field K] {m r d : ℕ} {A : Matrix (Fin m) (Fin r) K} (h : Rank.Recurrent A d) :
+  A.rank ≤ d
+ArtinHasse.Rank.exact_window_bound {K : Type} [Field K] {m r d : ℕ} (M : Matrix (Fin r) (Fin r) K) (hM : M.det ≠ 0)
+  (f : Fin m → Fin r) (hf : Function.Injective f) (h : Rank.Recurrent (M.submatrix f id) d) : m ≤ d
+ArtinHasse.Rank.recurrence_48 {m r d : ℕ} (hm : 64 ≤ m) (W A G : Matrix (Fin m) (Fin r) ℤ)
+  (D : Matrix (Fin r) (Fin m) ℤ) (H : Matrix (Fin m) (Fin m) ℤ) (R : Matrix (Fin m) (Fin r) ℝ)
+  (hinv : W * D = 1 + 2 ^ 16 • H)
+  (he : 2 ^ 4 • Rank.realMat W = Rank.realMat A + 2 ^ (16 + 4) • Rank.realMat G + 2 ^ 4 • R)
+  (hR : ‖R * Rank.realMat D‖ ≤ 1 / 4 * √↑m) (h : Rank.Recurrent (Rank.rat A) d) : 48 ≤ d
+'ArtinHasse.AH_eq_formalExp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.AH_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.unique_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.AH_functional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.dwork_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.AH_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.AH_transcendental' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.reduced_not_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.reduced_no_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.unit_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.summable_AH_extension_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.summable_AH_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.E_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.E_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.E_functional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.E_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.orbit_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.orbit_at_most_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.orbit_powers_at_most_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.E_truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.irrational_iff_escapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.ep_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.square_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.double_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.inverse_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.ep_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.square_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.double_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.inverse_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.ep_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.square_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.double_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.inverse_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.ep_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.square_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.double_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Certificates.inverse_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.E_pow_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.twist_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.ell_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.ell_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.partialL_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.index_gap' depends on axioms: [propext, Quot.sound]
+'ArtinHasse.ell_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.ell_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.scaled_ell_approximations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.scaled_ell_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.ell_transcendental' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.consequence_of_algebraic_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.irrational_power_of_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Twists.trdeg_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Twists.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Twists.two_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Twists.twist_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.root_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.twisted_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.embed_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.in_exp_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.restrict_schanuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.twisted_values_from_Cp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.rank_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.det_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.frob_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.kernel_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.hadamard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.det_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.minor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.block_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.two_error_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.rank_48' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.window_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.exact_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.recurrence_48' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ArtinHasse.Rank.PrefixRec : (p : ℕ) → ℕ → ℕ → [Fact (Nat.Prime p)] → Prop :=
+fun p N d [Fact (Nat.Prime p)] =>
+  ∃ c,
+    ∀ (n : ℕ),
+      d ≤ n → n < N → (PowerSeries.coeff n) (reducedAH p) = ∑ k, c k * (PowerSeries.coeff (n - d + ↑k)) (reducedAH p)
+ArtinHasse.Rank.coeffMatrix_det_ne_zero (p : ℕ) [Fact (Nat.Prime p)] (r : ℕ) : (Rank.coeffMatrix p r).det ≠ 0
+ArtinHasse.Rank.prefix_order {p : ℕ} [hp : Fact (Nat.Prime p)] {N d : ℕ} (h : Rank.PrefixRec p N d) :
+  have r := N / p;
+  r - (r - 1) / p ≤ d
+ArtinHasse.Rank.prefix_256 {d : ℕ} (h : Rank.PrefixRec 2 256 d) : 65 ≤ d
+'ArtinHasse.Rank.coeffMatrix_det_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.prefix_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.prefix_256' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ArtinHasse.unitLog : {p : ℕ} → [hp : Fact (Nat.Prime p)] → ℚ_[p] → ℚ_[p] :=
+fun {p} [Fact (Nat.Prime p)] a => value (PowerSeries.log ℚ_[p]) (a - 1)
+def ArtinHasse.AdelicDenominator : (p : ℕ) → [Fact (Nat.Prime p)] → Prop :=
+fun p [Fact (Nat.Prime p)] =>
+  ∀ (a : ℚ),
+    0 < a →
+      a ≠ 1 →
+        ‖↑a - 1‖ < 1 →
+          ∀ (ε : ℝ),
+            0 < ε →
+              ∃ H₀,
+                ∀ (u b : ℕ),
+                  0 < b →
+                    u.Coprime b →
+                      H₀ ≤ max u b →
+                        have B := ↑(max u b);
+                        B ^ (-(2 + ε)) < ↑b / B * min 1 |Real.log ↑a - ↑u / ↑b| * min 1 ‖unitLog ↑a - ↑u / ↑b‖
+def ArtinHasse.IntegerLogEstimate : (p : ℕ) → [Fact (Nat.Prime p)] → Prop :=
+fun p [Fact (Nat.Prime p)] =>
+  ∀ (a : ℚ), 0 < a → a ≠ 1 → ‖↑a - 1‖ < 1 → ∃ N, ∀ (A : ℕ), N < A → 1 ≤ ‖unitLog ↑a - ↑A‖ * ↑A ^ 2
+def ArtinHasse.Rank.SplitAt : {K : Type} → [NormedField K] → {m : ℕ} → Matrix (Fin m) (Fin m) K → ℝ → ℝ → ℝ → Prop :=
+fun {K} [NormedField K] {m} Z H a b =>
+  ∃ L R,
+    Z = L + R ∧
+      74 * L.rank ≤ m ∧ (∀ (i j : Fin m), ‖L i j‖ ≤ Real.exp (a * H)) ∧ ∀ (i j : Fin m), ‖R i j‖ ≤ Real.exp (b * H)
+ArtinHasse.log_coeff_le (p i : ℕ) [hp : Fact (Nat.Prime p)] : ‖(PowerSeries.coeff i) (PowerSeries.log ℚ_[p])‖ ≤ ↑i
+ArtinHasse.logPart_summable {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} (hx : ‖x‖ < 1) :
+  Summable (Function.uncurry (logPart x))
+ArtinHasse.log_exp_small {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} (hx : ‖x‖ < 1) :
+  unitLog (pExp (x * -↑p)) = x * -↑p
+ArtinHasse.exp_small_nat_mul {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} (hx : ‖x‖ < 1) (k : ℕ) :
+  pExp (↑k * x * -↑p) = pExp (x * -↑p) ^ k
+ArtinHasse.local_inverse {p : ℕ} [hp : Fact (Nat.Prime p)] {z : ℚ_[p]} (hz : ‖z‖ ≤ ‖↑p‖ ^ 2) :
+  ‖pExp z - 1‖ < 1 ∧ unitLog (pExp z) = z ∧ ∀ (k : ℕ), pExp (↑k * z) = pExp z ^ k
+ArtinHasse.integer_log_estimate {p : ℕ} [hp : Fact (Nat.Prime p)] (ad : AdelicDenominator p) : IntegerLogEstimate p
+ArtinHasse.power_log_estimate {p : ℕ} [hp : Fact (Nat.Prime p)] (il : IntegerLogEstimate p) {z : ℚ_[p]}
+  (hz : ‖z‖ ≤ ‖↑p‖ ^ 2) {k : ℕ} (hk : 0 < k) {q : ℚ} (hq : ↑q = pExp z ^ k) :
+  ∃ N, ∀ (A : ℕ), N < A → (↑(2 * k))⁻¹ ^ 2 ≤ ‖z - ↑A‖ * ↑A ^ p
+ArtinHasse.scaled_ell_ne_zero (p : ℕ) [hp : Fact (Nat.Prime p)] : ↑p * ell p ≠ 0
+ArtinHasse.no_rational_power {p : ℕ} [hp : Fact (Nat.Prime p)] (il : IntegerLogEstimate p) {k : ℕ} (hk : 0 < k) :
+  ¬∃ q, ↑q = E ↑p ^ k
+ArtinHasse.powers_irrational_of_adelic {p : ℕ} [hp : Fact (Nat.Prime p)] (ad : AdelicDenominator p) {k : ℕ}
+  (hk : 0 < k) : ¬∃ q, ↑q = E ↑p ^ k
+ArtinHasse.E_irrational_of_adelic {p : ℕ} [hp : Fact (Nat.Prime p)] (ad : AdelicDenominator p) : ¬∃ q, ↑q = E ↑p
+ArtinHasse.rational_zpow_iff {p : ℕ} [hp : Fact (Nat.Prime p)] (ad : AdelicDenominator p) (n : ℤ) :
+  (∃ q, ↑q = E ↑p ^ n) ↔ n = 0
+ArtinHasse.Rank.det_rows {K : Type} [NormedField K] {m : ℕ} (A : Matrix (Fin m) (Fin m) K) (r : Fin m → ℝ)
+  (h : ∀ (i j : Fin m), ‖A i j‖ ≤ Real.exp (r i)) : ‖A.det‖ ≤ ↑m.factorial * Real.exp (∑ i, r i)
+ArtinHasse.Rank.rows_le_rank {K : Type} [NormedField K] {m : ℕ} (L B : Matrix (Fin m) (Fin m) K) (hb : B.det ≠ 0)
+  (S : Finset (Fin m)) (h : ∀ i ∈ S, B i = L i) : S.card ≤ L.rank
+ArtinHasse.Rank.det_split {K : Type} [NormedField K] {m : ℕ} {Z : Matrix (Fin m) (Fin m) K} {H a b : ℝ}
+  (hs : Rank.SplitAt Z H a b) (hab : b ≤ a) (hH : 0 < H) :
+  ‖Z.det‖ ≤ 2 ^ m * ↑m.factorial * Real.exp ((b + (a - b) / 74) * ↑m * H)
+ArtinHasse.Rank.product_lower (p : ℕ) [hp : Fact (Nat.Prime p)] {n : ℤ} (hn : n ≠ 0) : 1 ≤ ‖↑n‖ * ‖↑n‖
+ArtinHasse.Rank.two_place_obstruction {m : ℕ} (p : ℕ) [hp : Fact (Nat.Prime p)] (Z : Matrix (Fin m) (Fin m) ℤ)
+  (hm : 0 < m) {H : ℝ} (hH : 0 < H) (hsize : 2 ^ m * ↑m.factorial ≤ Real.exp (↑m * H / 200))
+  (hreal : Rank.SplitAt (Z.map ⇑(Int.castRingHom ℝ)) H (201 / 200) (53 / 200))
+  (hpad : Rank.SplitAt (Z.map ⇑(Int.castRingHom ℚ_[p])) H 0 (-3 / 10)) : Z.det = 0
+ArtinHasse.Rank.part_rank {K : Type} [Field K] {m : ℕ} {ι : Type} (C : Fin m → ι → K) (V : ι → Fin m → K)
+  (S : Finset ι) : (Rank.part C V S).rank ≤ S.card
+ArtinHasse.Rank.real_labels {m : ℕ} {ι : Type} [Fintype ι] (Z : Matrix (Fin m) (Fin m) ℤ) (H : ℝ) (C : Fin m → ι → ℝ)
+  (V : ι → Fin m → ℝ) (S : Finset ι) (hS : 74 * S.card ≤ m) (hex : ∀ (i j : Fin m), ↑(Z i j) = ∑ t, C i t * V t j)
+  (hlo : ∀ (i j : Fin m), ∀ t ∈ S, ↑(Fintype.card ι) * ‖C i t * V t j‖ ≤ Real.exp (201 / 200 * H))
+  (hhi : ∀ (i j : Fin m), ∀ t ∉ S, ↑(Fintype.card ι) * ‖C i t * V t j‖ ≤ Real.exp (53 / 200 * H)) :
+  Rank.SplitAt (Z.map ⇑(Int.castRingHom ℝ)) H (201 / 200) (53 / 200)
+ArtinHasse.Rank.padic_labels {m : ℕ} {ι : Type} (p : ℕ) [hp : Fact (Nat.Prime p)] (Z : Matrix (Fin m) (Fin m) ℤ) {H : ℝ}
+  (hH : 0 < H) (C : Fin m → ι → ℚ_[p]) (V : ι → Fin m → ℚ_[p]) (S : Finset ι) (hS : 74 * S.card ≤ m)
+  (hex : ∀ (i j : Fin m), HasSum (fun t => C i t * V t j) ↑(Z i j))
+  (hhi : ∀ (i j : Fin m), ∀ t ∉ S, ‖C i t * V t j‖ ≤ Real.exp (-3 / 10 * H)) :
+  Rank.SplitAt (Z.map ⇑(Int.castRingHom ℚ_[p])) H 0 (-3 / 10)
+'ArtinHasse.log_coeff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.logPart_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.log_exp_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.exp_small_nat_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.local_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.integer_log_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.power_log_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.scaled_ell_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.no_rational_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.powers_irrational_of_adelic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.E_irrational_of_adelic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.rational_zpow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.det_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.rows_le_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.det_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.product_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.two_place_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.part_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.real_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.padic_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ArtinHasse.logWeight : ℕ → ℕ → ℝ :=
+fun p A => ↑⌈Real.log (↑p * ↑A)⌉₊
+structure ArtinHasse.Rank.ExpansionData (p : ℕ) [Fact (Nat.Prime p)] (x : ℚ_[p]) (S : Set ℕ) : Type
+number of parameters: 4
+fields:
+  ArtinHasse.Rank.ExpansionData.chosen : Finset ℕ
+  ArtinHasse.Rank.ExpansionData.hasPoint : self.chosen.Nonempty
+  ArtinHasse.Rank.ExpansionData.fromS : ∀ A ∈ self.chosen, A ∈ S
+  ArtinHasse.Rank.ExpansionData.M : ℕ
+  ArtinHasse.Rank.ExpansionData.mpos : 0 < self.M
+  ArtinHasse.Rank.ExpansionData.H : ℝ
+  ArtinHasse.Rank.ExpansionData.hpos : 0 < self.H
+  ArtinHasse.Rank.ExpansionData.Z : Matrix (Fin self.M) (Fin self.M) ℤ
+  ArtinHasse.Rank.ExpansionData.nonsingular : self.Z.det ≠ 0
+  ArtinHasse.Rank.ExpansionData.size : 2 ^ self.M * ↑self.M.factorial ≤ Real.exp (↑self.M * self.H / 200)
+  ArtinHasse.Rank.ExpansionData.r : ℕ
+  ArtinHasse.Rank.ExpansionData.rc : Fin self.M → Fin self.r → ℝ
+  ArtinHasse.Rank.ExpansionData.rv : Fin self.r → Fin self.M → ℝ
+  ArtinHasse.Rank.ExpansionData.rwgt : Fin self.r → ℝ
+  ArtinHasse.Rank.ExpansionData.realSet : Finset (Fin self.r)
+  ArtinHasse.Rank.ExpansionData.realCount : 74 * self.realSet.card ≤ self.M
+  ArtinHasse.Rank.ExpansionData.realSmall : ↑self.r ≤ Real.exp (self.H / 400)
+  ArtinHasse.Rank.ExpansionData.realWeight : ∀ (t : Fin self.r), 0 ≤ self.rwgt t
+  ArtinHasse.Rank.ExpansionData.realHigh : ∀ t ∉ self.realSet, 37 / 50 * self.H < self.rwgt t
+  ArtinHasse.Rank.ExpansionData.realSum : ∀ (i j : Fin self.M), ↑(self.Z i j) = ∑ t, self.rc i t * self.rv t j
+  ArtinHasse.Rank.ExpansionData.realTerm : ∀ (i j : Fin self.M) (t : Fin self.r),
+      ‖self.rc i t * self.rv t j‖ ≤ Real.exp (self.H - self.rwgt t + self.H / 400)
+  ArtinHasse.Rank.ExpansionData.l : ℕ
+  ArtinHasse.Rank.ExpansionData.pc : Fin self.M → Fin self.l × ℕ → ℚ_[p]
+  ArtinHasse.Rank.ExpansionData.pv : Fin self.l × ℕ → Fin self.M → ℚ_[p]
+  ArtinHasse.Rank.ExpansionData.pwgt : Fin self.l → ℝ
+  ArtinHasse.Rank.ExpansionData.padicSet : Finset (Fin self.l × ℕ)
+  ArtinHasse.Rank.ExpansionData.padicCount : 74 * self.padicSet.card ≤ self.M
+  ArtinHasse.Rank.ExpansionData.padicHigh : ∀ t ∉ self.padicSet, 37 / 50 * self.H < self.pwgt t.1 ∨ 4 * self.H < ↑t.2
+  ArtinHasse.Rank.ExpansionData.padicSum : ∀ (i j : Fin self.M),
+      HasSum (fun t => self.pc i t * self.pv t j) ↑(self.Z i j)
+  ArtinHasse.Rank.ExpansionData.padicTerm : ∀ (ν : ℝ),
+      0 ≤ ν →
+        ν ≤ 9 / 5 →
+          (∀ A ∈ self.chosen, ‖↑p * (x - ↑A)‖ ≤ Real.exp (-ν * logWeight p A)) →
+            ∀ (i j : Fin self.M) (t : Fin self.l × ℕ),
+              ‖self.pc i t * self.pv t j‖ ≤
+                Real.exp (-(↑t.2 / 2) * Real.log ↑p - ν * max 0 (self.pwgt t.1 - 9 / 16 * self.H) + self.H / 200)
+constructor:
+  ArtinHasse.Rank.ExpansionData.mk {p : ℕ} [Fact (Nat.Prime p)] {x : ℚ_[p]} {S : Set ℕ} (chosen : Finset ℕ)
+    (hasPoint : chosen.Nonempty) (fromS : ∀ A ∈ chosen, A ∈ S) (M : ℕ) (mpos : 0 < M) (H : ℝ) (hpos : 0 < H)
+    (Z : Matrix (Fin M) (Fin M) ℤ) (nonsingular : Z.det ≠ 0) (size : 2 ^ M * ↑M.factorial ≤ Real.exp (↑M * H / 200))
+    (r : ℕ) (rc : Fin M → Fin r → ℝ) (rv : Fin r → Fin M → ℝ) (rwgt : Fin r → ℝ) (realSet : Finset (Fin r))
+    (realCount : 74 * realSet.card ≤ M) (realSmall : ↑r ≤ Real.exp (H / 400)) (realWeight : ∀ (t : Fin r), 0 ≤ rwgt t)
+    (realHigh : ∀ t ∉ realSet, 37 / 50 * H < rwgt t) (realSum : ∀ (i j : Fin M), ↑(Z i j) = ∑ t, rc i t * rv t j)
+    (realTerm : ∀ (i j : Fin M) (t : Fin r), ‖rc i t * rv t j‖ ≤ Real.exp (H - rwgt t + H / 400)) (l : ℕ)
+    (pc : Fin M → Fin l × ℕ → ℚ_[p]) (pv : Fin l × ℕ → Fin M → ℚ_[p]) (pwgt : Fin l → ℝ) (padicSet : Finset (Fin l × ℕ))
+    (padicCount : 74 * padicSet.card ≤ M) (padicHigh : ∀ t ∉ padicSet, 37 / 50 * H < pwgt t.1 ∨ 4 * H < ↑t.2)
+    (padicSum : ∀ (i j : Fin M), HasSum (fun t => pc i t * pv t j) ↑(Z i j))
+    (padicTerm :
+      ∀ (ν : ℝ),
+        0 ≤ ν →
+          ν ≤ 9 / 5 →
+            (∀ A ∈ chosen, ‖↑p * (x - ↑A)‖ ≤ Real.exp (-ν * logWeight p A)) →
+              ∀ (i j : Fin M) (t : Fin l × ℕ),
+                ‖pc i t * pv t j‖ ≤
+                  Real.exp (-(↑t.2 / 2) * Real.log ↑p - ν * max 0 (pwgt t.1 - 9 / 16 * H) + H / 200)) :
+    Rank.ExpansionData p x S
+def ArtinHasse.InterpolationInput : (p : ℕ) → [Fact (Nat.Prime p)] → Prop :=
+fun p [Fact (Nat.Prime p)] =>
+  ∀ (a : ℚ),
+    0 < a →
+      a ≠ 1 →
+        ‖↑a - 1‖ < 1 →
+          ∀ (S : Set ℕ), (∀ A ∈ S, 0 < A) → (∀ (N : ℕ), ∃ A ∈ S, N < A) → Nonempty (Rank.ExpansionData p (unitLog ↑a) S)
+ArtinHasse.power_log_estimate_ne {p : ℕ} [hp : Fact (Nat.Prime p)] (il : IntegerLogEstimate p) {z : ℚ_[p]}
+  (hz : ‖z‖ ≤ ‖↑p‖ ^ 2) (hne : z ≠ 0) {k : ℕ} (hk : 0 < k) {q : ℚ} (hq : ↑q = pExp z ^ k) :
+  ∃ N, ∀ (A : ℕ), N < A → (↑(2 * k))⁻¹ ^ 2 ≤ ‖z - ↑A‖ * ↑A ^ p
+ArtinHasse.rational_zpow_of_integer {p : ℕ} [hp : Fact (Nat.Prime p)] (il : IntegerLogEstimate p) (n : ℤ) :
+  (∃ q, ↑q = E ↑p ^ n) ↔ n = 0
+ArtinHasse.rescale_integer (p : ℕ) [hp : Fact (Nat.Prime p)] :
+  ∃ N, ∀ (A : ℕ), N < A → ∀ (x : ℚ_[p]), ‖x - ↑A‖ * ↑A ^ 2 < 1 → ‖↑p * (x - ↑A)‖ ≤ Real.exp (-(9 / 5) * logWeight p A)
+ArtinHasse.Rank.real_expansion {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} {S : Set ℕ}
+  (d : Rank.ExpansionData p x S) : Rank.SplitAt (d.Z.map ⇑(Int.castRingHom ℝ)) d.H (201 / 200) (53 / 200)
+ArtinHasse.Rank.padic_expansion {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} {S : Set ℕ} (d : Rank.ExpansionData p x S)
+  (he : ∀ A ∈ d.chosen, ‖↑p * (x - ↑A)‖ ≤ Real.exp (-(9 / 5) * logWeight p A)) :
+  Rank.SplitAt (d.Z.map ⇑(Int.castRingHom ℚ_[p])) d.H 0 (-3 / 10)
+ArtinHasse.Rank.expansion_obstruction {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} {S : Set ℕ}
+  (d : Rank.ExpansionData p x S) : ¬∀ A ∈ d.chosen, ‖↑p * (x - ↑A)‖ ≤ Real.exp (-(9 / 5) * logWeight p A)
+ArtinHasse.integer_log_of_interpolation {p : ℕ} [hp : Fact (Nat.Prime p)] (mi : InterpolationInput p) :
+  IntegerLogEstimate p
+ArtinHasse.rational_zpow_of_interpolation {p : ℕ} [hp : Fact (Nat.Prime p)] (mi : InterpolationInput p) (n : ℤ) :
+  (∃ q, ↑q = E ↑p ^ n) ↔ n = 0
+'ArtinHasse.power_log_estimate_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.rational_zpow_of_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.rescale_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.real_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.padic_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.Rank.expansion_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.integer_log_of_interpolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArtinHasse.rational_zpow_of_interpolation' depends on axioms: [propext, Classical.choice, Quot.sound]

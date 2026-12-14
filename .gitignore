@@ -1,0 +1,13 @@
+.DS_Store
+.lake
+__pycache__/
+*.py[cod]
+/build/
+/regenerated.json
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

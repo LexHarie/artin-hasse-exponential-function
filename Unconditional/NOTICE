@@ -1,0 +1,32 @@
+Artin–Hasse research project. December 2026 supplement.
+Original Artin–Hasse research project by Lex Harie Pisco. This supplement
+includes AI-assisted mathematical arguments and Lean code.
+
+Third-party code is included under Apache License 2.0. Original license
+and attribution files are under Licenses. The source archive excludes
+Lake builds and the Mathlib package.
+
+- https://github.com/telaviv/padic-log-irrationality-exponent
+  00be693ec21ebd664d38ea088ee39a57a1ff7cad, Shawn Krisman.
+  RidoutPadic modules, plus adaptations in Proof/Core, Data, Select, Vector,
+  Geometry, LocalExpansion and related proofs for integer approximants.
+  Proof/JetMatrix, AlgMatrix and Cofinal adapt jet and weight arguments
+  for arbitrary algebraic centres. The remaining additions include the
+  number-field construction and simultaneous determinant estimates.
+- https://github.com/telaviv/log-base-b-irrationality-exponent
+  7c531763a45e8d40ad13b902afd3579614e035c6, Shawn Krisman.
+  MuBLog modules, label and row expansions adapted for Proof/Rows.
+- https://github.com/telaviv/log-ridout-theorem
+  72f4253e2484a63e411a939718ce722df7d3d93f, upstream of adapted modules.
+- https://github.com/r52367950-max/rational-log-irrationality
+  f8f03e21a68eada5e94390d1ea0692dba9a83b2b, vendored in the base-b project.
+  This includes the OAI017 library from https://github.com/openai/math
+  adc7f1241b42e322a6451854ab7e4b4c146bf78a. See Licenses/RationalLog/NOTICE.
+
+Only transitive local imports of Proof.Complete and Audit are included. The build
+groups related OAI sources into OAI/Cluster modules delimited by Begin
+comments. Imports and section boundaries have been adjusted. In B033,
+B050 and B054 colliding private identifiers were renamed. B036 and B062
+qualify ambiguous names. No theorem is replaced by an axiom. The supplied
+Lean library sources, their attribution and the new proofs are distinct
+from any statements in external manuscripts.
