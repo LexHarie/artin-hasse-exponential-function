@@ -117,3 +117,26 @@ example (p : ℕ) [hp : Fact p.Prime] (k : ℤ) (hk : k ≠ 0) :
         (ArtinHasse.formalExp (ArtinHasse.logAH ℚ_[p] p))) * (p:ℚ_[p])^n) ^ k) := by
   rw [← ArtinHasse.AH_eq_formalExp hp.out.two_le]
   exact ArtinHasse.E_p_zpow_transcendental p hk
+
+-- The exponent r of the input is independent of the integer exponent k.
+#check ArtinHasse.PrimePowers.exp_identity
+#print axioms ArtinHasse.PrimePowers.exp_identity
+#check ArtinHasse.PrimePowers.approximations
+#print axioms ArtinHasse.PrimePowers.approximations
+#check ArtinHasse.E_prime_power_transcendental
+#print axioms ArtinHasse.E_prime_power_transcendental
+#check ArtinHasse.E_prime_power_zpow_transcendental
+#print axioms ArtinHasse.E_prime_power_zpow_transcendental
+#check ArtinHasse.algebraic_prime_power_iff
+#print axioms ArtinHasse.algebraic_prime_power_iff
+#check ArtinHasse.rational_prime_power_iff
+#print axioms ArtinHasse.rational_prime_power_iff
+
+-- Check the stronger result directly against the coefficients of the defining series.
+open PowerSeries in
+example (p : ℕ) [hp : Fact p.Prime] (r : ℕ) (hr : 0 < r) (k : ℤ) (hk : k ≠ 0) :
+    Transcendental ℚ
+      ((∑' n : ℕ, (coeff (R := ℚ_[p]) n
+        (ArtinHasse.formalExp (ArtinHasse.logAH ℚ_[p] p))) * ((p:ℚ_[p])^r)^n) ^ k) := by
+  rw [← ArtinHasse.AH_eq_formalExp hp.out.two_le]
+  exact ArtinHasse.E_prime_power_zpow_transcendental p hr hk

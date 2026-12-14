@@ -382,3 +382,21 @@ def ArtinHasse.formalExp.{u_1} : {K : Type u_1} → [Field K] → PowerSeries K 
 fun {K} [Field K] L => PowerSeries.mk fun n => (PowerSeries.coeff n) (ArtinHasse.partialExp L (n + 1))
 def ArtinHasse.partialExp.{u_1} : {K : Type u_1} → [Field K] → PowerSeries K → ℕ → PowerSeries K :=
 fun {K} [Field K] L m => ∑ i ∈ Finset.range m, PowerSeries.C (↑i.factorial)⁻¹ * L ^ i
+ArtinHasse.PrimePowers.exp_identity {p : ℕ} [hp : Fact (Nat.Prime p)] {x : ℚ_[p]} (hx : ‖x‖ ≤ ‖↑p‖) :
+  ArtinHasse.E x ^ p = ArtinHasse.pExp (↑p * ArtinHasse.value (ArtinHasse.logAH ℚ_[p] p) x)
+'ArtinHasse.PrimePowers.exp_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.PrimePowers.approximations {p : ℕ} [hp : Fact (Nat.Prime p)] (t : ℕ) :
+  ArtinHasse.GoodApproximations (↑p * ArtinHasse.PrimePowers.logarithm p t)
+'ArtinHasse.PrimePowers.approximations' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.E_prime_power_transcendental (p : ℕ) [Fact (Nat.Prime p)] {r : ℕ} (hr : 0 < r) :
+  Transcendental ℚ (ArtinHasse.E (↑p ^ r))
+'ArtinHasse.E_prime_power_transcendental' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.E_prime_power_zpow_transcendental (p : ℕ) [Fact (Nat.Prime p)] {r : ℕ} (hr : 0 < r) {k : ℤ} (hk : k ≠ 0) :
+  Transcendental ℚ (ArtinHasse.E (↑p ^ r) ^ k)
+'ArtinHasse.E_prime_power_zpow_transcendental' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.algebraic_prime_power_iff (p : ℕ) [Fact (Nat.Prime p)] {r : ℕ} (hr : 0 < r) (k : ℤ) :
+  IsAlgebraic ℚ (ArtinHasse.E (↑p ^ r) ^ k) ↔ k = 0
+'ArtinHasse.algebraic_prime_power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArtinHasse.rational_prime_power_iff (p : ℕ) [Fact (Nat.Prime p)] {r : ℕ} (hr : 0 < r) (k : ℤ) :
+  (∃ q, ↑q = ArtinHasse.E (↑p ^ r) ^ k) ↔ k = 0
+'ArtinHasse.rational_prime_power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

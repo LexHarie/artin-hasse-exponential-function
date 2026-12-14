@@ -2,7 +2,7 @@
 
 The library builds the Artin–Hasse exponential from its coefficients. It proves the identification with the formal exponential, integrality, characteristic-zero transcendence, nonrationality after reduction and the exact convergence domain. It also studies evaluation and finite approximation.
 
-The [main theorem](../Unconditional/Proof/Complete.lean) is in the separate [Unconditional project](../Unconditional/README.md). Cross-references in older source comments use the previous manuscript numbering. The integer estimates are now in Sections 7–9 and the recurrence bounds in Appendix A.
+The [main theorem for every $r\ge1$](../Unconditional/Proof/Complete.lean#L103) is in the separate [Unconditional project](../Unconditional/README.md). Cross-references in older source comments use the previous manuscript numbering. The integer estimates are now in Sections 7–9 and the recurrence bounds in Appendix A.
 
 ## Reproduce the verification
 
@@ -39,10 +39,10 @@ All declarations below are in the ArtinHasse namespace.
 | [Lacunary](ArtinHasse/Lacunary.lean) | ell_gap rules out polynomial relations of degree at most p. ell_not_mem excludes subfields of degree at most p. |
 | [Approximation](ArtinHasse/Approximation.lean) | Integer approximations to p L(p), the Subspace Theorem application and the separate sufficient estimate for irrationality. |
 | [LocalLog](ArtinHasse/LocalLog.lean) | Defines unitLog by the actual logarithm series. Proves log(exp(z)) = z and exp(nz) = exp(z)^n on p²ℤₚ. |
-| [Denominator](ArtinHasse/Denominator.lean) | Specializes the adelic inequality, proves Proposition 8.2 including z = 0, and deduces Theorem 8.3 for all integer powers. |
+| [Denominator](ArtinHasse/Denominator.lean) | Specializes the adelic inequality, proves Proposition 8.2 including z = 0, and deduces the $r=1$ case of Theorem 8.3 for all integer powers. |
 | [TwoPlaces](ArtinHasse/TwoPlaces.lean) | Expands the determinant by rows, bounds its absolute values and proves the obstruction for a nonsingular integer matrix. |
 | [Labels](ArtinHasse/Labels.lean) | Converts a finite real sum and a summable p-adic family into rank decompositions using term bounds and counts. |
-| [Interpolation](ArtinHasse/Interpolation.lean) | Checks rescaling, the numerical cutoffs and the implication from interpolation data to Theorem 8.3. |
+| [Interpolation](ArtinHasse/Interpolation.lean) | Checks rescaling, the numerical cutoffs and the implication from interpolation data to the $r=1$ case of Theorem 8.3. |
 | [Schanuel](ArtinHasse/Schanuel.lean) | Linear independence of the two blocks of inputs and the transcendence degree count by elimination. |
 | [Roots](ArtinHasse/Roots.lean) | Applies the count to actual twisted Artin–Hasse values. Any given (p−1)-st root works. The degree is the degree of its minimal polynomial. |
 | [Bridge](ArtinHasse/Bridge.lean) | Transports the ordinary exponential, the radius inequality and the generated field from the finite-tuple statement in Cp. |

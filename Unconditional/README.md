@@ -1,19 +1,33 @@
-# Transcendence of the Artin–Hasse value and all its nonzero integer powers
+# Transcendence of Artin–Hasse values at powers of the prime
 
-Open [Proof/Complete.lean](Proof/Complete.lean) for the main results. The field is ℚₚ and the base field for rationality and algebraicity is ℚ. The evaluation E(p) is the sum of the Artin–Hasse series at the prime, including when p = 2.
+[Proof/Complete.lean](Proof/Complete.lean) proves the main theorem for every prime $p$, every positive integer $r$ and every nonzero integer $k$. The prime $p$ defines both the Artin–Hasse series and the field $\mathbb{Q}_p$ in which we evaluate it. Algebraicity and rationality are over $\mathbb{Q}$.
 
 ## What is proved
 
-* **ArtinHasse.E_p_transcendental** proves transcendence over ℚ for every prime p.
-* **ArtinHasse.E_p_zpow_transcendental** proves the same for every nonzero integer power, including negative powers.
-* **ArtinHasse.algebraic_power_iff** says E(p)^n is algebraic over ℚ exactly when n = 0.
-* **ArtinHasse.algebraic_exponential_estimate** proves Theorem 7.2. If z belongs to p²ℤₚ and expₚ(z) is algebraic over ℚ, then A²‖z − A‖ₚ ≥ 1 for all sufficiently large positive integers A.
+* [ArtinHasse.E_prime_power_zpow_transcendental](Proof/Complete.lean#L103) proves Theorem 1.1 for $E(p^r)^k$, including negative $k$. **ArtinHasse.E_prime_power_transcendental** handles $E(p^r)$ itself.
+* **ArtinHasse.algebraic_prime_power_iff** proves that $E(p^r)^k$ is algebraic exactly when $k=0$.
+* **ArtinHasse.algebraic_exponential_estimate** proves Theorem 7.2. If $z\in p^2\mathbb Z_p$ and $\exp_p(z)$ is algebraic, then $A^2\lvert z-A\rvert_p\ge1$ for all sufficiently large positive integers $A$.
+* [ArtinHasse.rational_prime_power_iff](Proof/Complete.lean#L126) proves Theorem 8.3 directly from the rational determinant bound. The proof uses the prime-power approximations and **ArtinHasse.power_relative**. It does not invoke Theorem 7.2.
 
-* **ArtinHasse.rational_power_iff** gives (∃ q : ℚ, (q : ℚ_[p]) = E (p : ℚ_[p]) ^ n) ↔ n = 0 for every prime p and every n : ℤ.
-* **ArtinHasse.E_p_irrational** specializes to the first power.
-* **ArtinHasse.rational_exponential_estimate** bounds integer approximations to w in the p²-ball when expₚ(w) is a positive rational different from 1.
+For $r=1$ the original statements remain available as **E_p_transcendental**, **E_p_zpow_transcendental**, **algebraic_power_iff**, **rational_power_iff** and **E_p_irrational** in the ArtinHasse namespace. **ArtinHasse.rational_exponential_estimate** treats the logarithm of a positive rational different from 1.
 
 The dependency audit in [audit.txt](audit.txt) prints the theorem types and axiom sets. An explicit hypothesis would appear in the type even if it did not appear in the axiom list.
+
+## From Theorem 7.2 to Theorem 1.1
+
+The [proof](Proof/Complete.lean#L82) applies Theorem 7.2 to $z_r=pL(p^r)$ for $r\ge1$. The input $1=p^0$ is outside the open unit disc of convergence.
+
+[PrimePowers](ArtinHasse/PrimePowers.lean) proves $E(x)^p=\exp_p(pL(x))$ for $\lvert x\rvert_p\le p^{-1}$ by bounding the series by those at $x=p$. It writes $r=t+1$ so the exponent $e_j=rp^j-j$ becomes $(p^j-j)+tp^j$. For the positive integers $A_m=p\sum_{j=0}^m p^{e_j}$ the estimates are
+
+$$
+A_m\le 2p^{e_m+1},\qquad
+\lvert z_r-A_m\rvert_p\le p^{-1-e_{m+1}},\qquad
+e_{m+1}-pe_m=(p-1)m-1.
+$$
+
+Consequently $A_m^2\lvert z_r-A_m\rvert_p\le A_m^p\lvert z_r-A_m\rvert_p\le (2p)^p p^{-(p-1)m}\to0$. Theorem 7.2 contradicts algebraicity of $\exp_p(z_r)=E(p^r)^p$. Algebraicity of a nonzero integer power would imply algebraicity of $E(p^r)$ by inversion and passage to a root. The proof includes $p=2$ and uses no stronger estimate from Appendix B.
+
+The final example in [Audit.lean](Audit.lean) states the result directly in terms of the coefficients of the formal exponential, with independent parameters $r$ and $k$.
 
 ## The earlier rational case
 
@@ -36,7 +50,7 @@ The hypotheses of [Algebraic](Proof/Algebraic.lean) are discharged in [Complete]
 * [AtInfinity](Proof/AtInfinity.lean) and [AtPrime](Proof/AtPrime.lean) bound the determinant, using [Ultra](Proof/Ultra.lean) for the ultrametric expansion. [Counting](Proof/Counting.lean) and [Conflict](Proof/Conflict.lean) compare these bounds with the norm obstruction.
 * [Growth](Proof/Growth.lean), [Windows](Proof/Windows.lean), [SelectGrid](Proof/SelectGrid.lean) and [Exclude](Proof/Exclude.lean) make the choices simultaneously. [Complete](Proof/Complete.lean) handles the rescaling by e and proves the estimate and transcendence statements. The optional stronger estimate in Appendix B is outside this argument.
 
-The audit checks 47 declarations and also tests the conclusion using the coefficient series for the formal exponential. It includes the definition of the series and the identification AH_eq_formalExp. No Schanuel, Mahler, Subspace Theorem or adelic inequality hypothesis enters the final result. The audit and the proof can be reviewed independently of the manuscript.
+The audit checks 53 declarations and also tests the conclusions using the coefficient series for the formal exponential. It includes the definition of the series and the identification AH_eq_formalExp. No Schanuel, Mahler, Subspace Theorem or adelic inequality hypothesis enters the final result. The audit and the proof can be reviewed independently of the manuscript.
 
 Some source comments retain the numbering of an earlier draft. The current manuscript develops the rational determinant in Section 8 and the algebraic case in Section 9.
 
